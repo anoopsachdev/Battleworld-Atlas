@@ -24,6 +24,9 @@ const S2=(x,y)=>[(x-cam.x)*cam.s+vw/2,(y-cam.y)*cam.s+vh/2],W2=(x,y)=>[(x-vw/2)/
 // ---- drawing
 const CLOUDS=Array.from({length:11},(_,i)=>({x:hash(i,1)*W*1.3,y:hash(i,2)*H,s:90+hash(i,3)*110,v:9+hash(i,4)*10}));
 const SHIPS=[[350,1500,150,420,0],[4600,1500,110,520,2],[2400,95,1500,45,1],[560,2760,170,150,4],[4420,2700,170,190,3]];
+// While nothing is moving, paint the next sharper squares, so the first zoom finds them ready
+const ahead=()=>vw>640?2:1,todo=[];for(const z of[1,2])for(let j=0;j<Math.ceil(H*LV[z]/TS);j++)for(let i=0;i<Math.ceil(W*LV[z]/TS);i++)todo.push([z,i,j]);
+function prepare(){while(todo.length&&todo[0][0]<=ahead()){const[z,i,j]=todo.shift(),k=z+'/'+i+'/'+j;if(tiles.has(k))continue;const t=makeTile(z,i,j);tiles.set(k,t);cx.drawImage(t,0,0,1,1,0,0,1,1);return}}
 function drawTiles(){
   let z=LV.findIndex(s=>s>=cam.s*dpr*.8);if(z<0)z=LV.length-1;const w=TS/LV[z],[x0,y0]=W2(0,0),[x1,y1]=W2(vw,vh);let made=0,miss=false;const t0=performance.now();
   for(let j=Math.max(0,Math.floor(y0/w));j<=Math.min(Math.ceil(H/w)-1,Math.floor(y1/w));j++)for(let i=Math.max(0,Math.floor(x0/w));i<=Math.min(Math.ceil(W/w)-1,Math.floor(x1/w));i++){
@@ -32,7 +35,7 @@ function drawTiles(){
     if(t){tiles.delete(key);tiles.set(key,t);cx.drawImage(t,a,b,q+.6,q+.6)}
     else{miss=true;for(let k=z-1;k>=0;k--){const f=2**(z-k),u=tile(k,Math.floor(i/f),Math.floor(j/f));if(u){const n=TS/f;cx.drawImage(u,(i%f)*n,(j%f)*n,n,n,a,b,q+.6,q+.6);break}}}
   }
-  if(tiles.size>130)for(const k of tiles.keys()){if(tiles.size<=110)break;if(!k.startsWith('0/'))tiles.delete(k)}
+  const max=vw>640?230:130;if(tiles.size>max)for(const k of tiles.keys()){if(tiles.size<=max-20)break;if(+k[0]>ahead())tiles.delete(k)}
   return miss;
 }
 const lensOf=d=>lens==='family'?FAM[d.fam]:lens==='rule'?RULE[d.rule]:DANGER[d.danger];
@@ -99,6 +102,7 @@ function zoomTo(x,y,f,soft){if(still.matches)return zoomAt(x,y,f);fly=null;aim={
 function ease(dt){const l=Math.log(aim.s/cam.s),{x,y,s,soft}=aim;if(Math.abs(l)<.0008){place(x,y,s);aim=null;return}place(x,y,cam.s*Math.exp(l*(1-Math.exp(-dt/soft))))}
 function place(x,y,s){const[a,b]=W2(x,y);cam.s=s;clamp();cam.x=a-(x-vw/2)/cam.s;cam.y=b-(y-vh/2)/cam.s;clamp();dirty=true}
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(50,now-prev);prev=now;if(aim&&!fly)ease(dt);if(fly){const k=Math.min(1,(now-fly.t)/(fly.ms||900)),e=k*k*(3-2*k),{a,b}=fly;cam.s=a.s*Math.pow(b.s/a.s,e);const m=Math.abs(b.s/a.s-1)<.05?e:(1/cam.s-1/a.s)/(1/b.s-1/a.s);cam.x=a.x+(b.x-a.x)*m;cam.y=a.y+(b.y-a.y)*m;if(k===1)fly=null;aim=null;clamp();dirty=true}
+  if(!dirty&&!aim&&!fly&&!ptr.size)prepare();
   if(!dirty&&(still.matches||now-last<45))return;last=now;dirty=draw(now)}
 
 // ---- pointer, wheel, keys

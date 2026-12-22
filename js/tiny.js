@@ -57,6 +57,6 @@ const grown=(s,at)=>{const t=Math.max(0,Math.min(1,(s-at)/(at*.22)));return t===
 const stamps=new Map();
 function stamp(q,big){const id=q.k+q.d.id+big;let c=stamps.get(id);if(c)return c;const n=big?168:42;c=document.createElement('canvas');c.width=c.height=n;const old=g;g=c.getContext('2d');g.translate(n/2,n*.92);g.scale(n*.42,n*.42);g.lineWidth=.1;g.lineJoin=g.lineCap='round';g.strokeStyle=INK;g.fillStyle='rgba(27,20,32,.2)';g.beginPath();g.ellipse(.1,0,.75,.12,0,0,7);g.fill();TINY[q.k](q.d.pal);g=old;stamps.set(id,c);return c}
 function drawTiny(cx,s,z,dpr,x0,y0,x1,y1,S2){if(z<.225)return 0;let n=0;
-  for(let j=Math.floor((y0-20)/TC);j<=(y1+30)/TC;j++)for(let i=Math.floor((x0-20)/TC);i<=(x1+20)/TC;i++)for(const q of TINIES.get(i+','+j)||[]){const f=grown(z,q.at);if(!f)continue;
-    const w=Math.max(q.s*s,6.5)*f/.42,[a,b]=S2(q.x,q.y),c=stamp(q,w*dpr>46);n++;if(q.flip){cx.save();cx.translate(a,b);cx.scale(-1,1);cx.drawImage(c,-w/2,-w*.92,w,w);cx.restore()}else cx.drawImage(c,a-w/2,b-w*.92,w,w)}
+  for(let j=Math.floor((y0-20)/TC);j<=(y1+30)/TC;j++)for(let i=Math.floor((x0-20)/TC);i<=(x1+20)/TC;i++)for(const q of TINIES.get(i+','+j)||[]){if(z<q.at)continue;
+    const w=Math.max(q.s*s,6.5)/.42,[a,b]=S2(q.x,q.y),c=stamp(q,w*dpr>46);n++;if(q.flip){cx.save();cx.translate(a,b);cx.scale(-1,1);cx.drawImage(c,-w/2,-w*.92,w,w);cx.restore()}else cx.drawImage(c,a-w/2,b-w*.92,w,w)}
   return n}
