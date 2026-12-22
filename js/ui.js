@@ -14,7 +14,8 @@ PEOPLE.forEach((p,i)=>{const k=KNOWN.findIndex(q=>q[1]===p.id);p.up=k>=0?.24+.1*
 let vw=1,vh=1,dpr=1,cam={x:2430,y:1650,s:.25},fly=null,lens='art',sel=null,filmOn=false,dirty=true,labels=[];try{filmOn=localStorage.getItem('atlas-film')==='1'}catch{}
 const fit=()=>filmOn?Math.min(vw/(W+90),(vh-top()-(vw>640?74:0))/(H+90)):Math.min(vw/(W-250),(vh-top())/(H-150)),top=()=>document.querySelector('header').offsetHeight,home=()=>({x:W/2-(filmOn?0:20),y:H/2-(top()-(filmOn&&vw>640?74:0))/2/fit(),s:fit()});
 function clamp(){cam.s=Math.max(fit()*.8,Math.min(4.5,cam.s));cam.x=Math.max(0,Math.min(W,cam.x));cam.y=Math.max(0,Math.min(H,cam.y))}
-function size(){const first=vw===1;vw=innerWidth;vh=innerHeight;dpr=Math.min(2,devicePixelRatio||1);cv.width=vw*dpr;cv.height=vh*dpr;if(first)Object.assign(cam,home());clamp();dirty=true;document.body.style.setProperty('--tools',$('tools').offsetHeight+'px')}
+const names=new Map();
+function size(){const first=vw===1;vw=innerWidth;vh=innerHeight;dpr=Math.min(2,devicePixelRatio||1,Math.max(1,Math.sqrt(4.6e6/(vw*vh))));names.clear();cv.width=vw*dpr;cv.height=vh*dpr;if(first)Object.assign(cam,home());clamp();dirty=true;document.body.style.setProperty('--tools',$('tools').offsetHeight+'px')}
 // Panel covers part of the map, so aim for the middle of what is still visible.
 function flyTo(x,y,s){const open=!$('panel').hidden,small=vw<=640;const t={x:x+(open&&!small?$('panel').offsetWidth/2/s:0),y:y+(open&&small?vh*.24/s:-20/s),s};
   if(still.matches){cam=t;clamp();dirty=true;return}fly={a:{...cam},b:t,t:performance.now()}}
@@ -35,7 +36,13 @@ function drawTiles(){
   return miss;
 }
 const lensOf=d=>lens==='family'?FAM[d.fam]:lens==='rule'?RULE[d.rule]:DANGER[d.danger];
-function text(s,x,y,px,fill='#fff',w=900){cx.font=`${w} ${px}px "Londrina Solid",Impact,sans-serif`;cx.lineJoin='round';cx.lineWidth=Math.max(3.5,px*.24);cx.strokeStyle=INK;cx.strokeText(s,x,y);cx.fillStyle=fill;cx.fillText(s,x,y)}
+// Outlined names are slow to draw, so each is drawn once per size step and that picture is scaled to fit in between
+function text(s,x,y,px,fill='#fff',w=900){const n=Math.ceil(Math.log(px*dpr)/.14-1e-6),id=s+fill+w+n;let c=names.get(id);
+  if(!c){const p=Math.exp(n*.14),font=`${w} ${p}px "Londrina Solid",Impact,sans-serif`,o=Math.max(3.5*dpr,p*.24);c=document.createElement('canvas');let q=c.getContext('2d');q.font=font;c.width=Math.ceil(q.measureText(s).width+o*2+4);c.height=Math.ceil(p*1.5+o*2);q=c.getContext('2d');
+    q.font=font;q.textAlign='center';q.textBaseline='middle';q.lineJoin='round';q.lineWidth=o;q.strokeStyle=INK;q.strokeText(s,c.width/2,c.height/2);q.fillStyle=fill;q.fillText(s,c.width/2,c.height/2);c.p=p;names.set(id,c);if(names.size>900)names.delete(names.keys().next().value)}
+  const k=px/c.p;cx.drawImage(c,x-c.width*k/2,y-c.height*k/2,c.width*k,c.height*k)}
+// How close the reader is, counted from the whole-planet view, so big screens also start with a clean overview
+const near1=s=>s*Math.min(1,.205/fit());
 function drawLabels(){
   labels=[];const used=[];drawFilm(used);const s=cam.s,hit=r=>used.some(u=>r[0]<u[2]&&r[2]>u[0]&&r[1]<u[3]&&r[3]>u[1]);cx.textAlign='center';cx.textBaseline='middle';
   const ds=[...DOMAINS].sort((a,b)=>(b===sel)-(a===sel)||(b.id==='doomstadt')-(a.id==='doomstadt')||(b.wall||0)-(a.wall||0)||b.bb[2]-b.bb[0]-(a.bb[2]-a.bb[0]));
@@ -48,7 +55,7 @@ function drawLabels(){
     cx.beginPath();cx.arc(x,y,R,0,7);cx.fillStyle='#fff';cx.fill();cx.lineWidth=3;cx.strokeStyle=INK;cx.stroke();
     if(f<1)continue;const px=Math.min(21,12+s*6),nm=p.name;cx.font=`400 ${px}px "Londrina Solid",sans-serif`;const m=cx.measureText(nm).width,r=[x-m/2-3,y+R+2,x+m/2+3,y+R+px+4];labels.push({r:[x-15,y-15,x+15,y+15],d:p.d,p});
     if(!hit(r)){used.push(r);text(nm,x,y+R+px*.6+2,px,'#fff',400);labels.push({r,d:p.d,p})}}
-  if(s>.24)for(const q of PEOPLE){const f=grown(s,q.up);if(!f)continue;const[x,y]=S2(q.mx,q.my),h=Math.max(36,Math.min(150,76*s))*f,w=h*.75;if(x<-w||x>vw+w||y<-h||y>vh+h)continue;const b=[x-w/2,y-h,x+w/2,y];if(s<.62&&hit(b))continue;cx.fillStyle='rgba(27,20,32,.3)';cx.beginPath();cx.ellipse(x+w*.12,y+3,w*.4,h*.06,0,0,7);cx.fill();cx.fillStyle='#6b4630';cx.fillRect(x-2,y-h*.9,4,h*.92);cx.drawImage(thumb(q.id),b[0],b[1],w,h);labels.push({r:b,who:q.id});
+  if(near1(s)>.24)for(const q of PEOPLE){const f=grown(near1(s),q.up);if(!f)continue;const[x,y]=S2(q.mx,q.my),h=Math.max(36,Math.min(150,76*s))*f,w=h*.75;if(x<-w||x>vw+w||y<-h||y>vh+h)continue;const b=[x-w/2,y-h,x+w/2,y];if(s<.62&&hit(b))continue;cx.fillStyle='rgba(27,20,32,.3)';cx.beginPath();cx.ellipse(x+w*.12,y+3,w*.4,h*.06,0,0,7);cx.fill();cx.fillStyle='#6b4630';cx.fillRect(x-2,y-h*.9,4,h*.92);cx.drawImage(thumb(q.id),b[0],b[1],w,h);labels.push({r:b,who:q.id});
     if(s>1.25){const px=Math.min(18,11*s*.8);cx.font=`400 ${px}px "Londrina Solid",sans-serif`;const nm=q.name.replace(/ \(.*/,''),m=cx.measureText(nm).width,t=[x-m/2,y+3,x+m/2,y+px+6];if(!hit(t)){used.push(t);text(nm,x,y+px*.6+4,px,'#fff',400)}}}
 }
 // A loose brick in the Shield, for developers who zoom right in 
@@ -68,7 +75,7 @@ function drawFilm(used){if(!filmOn)return;cx.textAlign='center';cx.textBaseline=
   cx.lineJoin='round';cx.lineWidth=3.5;cx.strokeStyle=INK;cx.fillStyle='#d92f2a';cx.beginPath();cx.moveTo(b[0],b[1]);cx.lineTo(b[2],b[1]);cx.lineTo(b[2],b[3]);cx.lineTo(x+9,b[3]);cx.lineTo(x,b[3]+15);cx.lineTo(x-9,b[3]);cx.lineTo(b[0],b[3]);cx.closePath();cx.stroke();cx.fill();cx.fillStyle='#fff';cx.fillText(f.name,x,y+1);used.push([b[0],b[1],b[2],b[3]+12]);labels.push({r:b,film:f.id})}}
 function draw(now){
   cx.setTransform(dpr,0,0,dpr,0,0);cx.fillStyle=SEA;cx.fillRect(0,0,vw,vh);
-  const miss=drawTiles(),t=still.matches?0:now/1000;if(lens==='art')drawTiny(cx,cam.s,dpr,...W2(0,0),...W2(vw,vh),S2);
+  let miss=drawTiles();const t=still.matches?0:now/1000;if(lens==='art')drawTiny(cx,cam.s,near1(cam.s),dpr,...W2(0,0),...W2(vw,vh),S2);if(lens==='art'&&drawMids(cx,cam.s,near1(cam.s),dpr,...W2(0,0),...W2(vw,vh),S2,still.matches,now))miss=true;
   cx.save();cx.translate(vw/2,vh/2);cx.scale(cam.s,cam.s);cx.translate(-cam.x,-cam.y);
   if(lens!=='art')for(const d of DOMAINS){cx.globalAlpha=.72;cx.fillStyle=lensOf(d)[1];cx.fill(d.path);cx.globalAlpha=1;cx.lineWidth=7;cx.strokeStyle=INK;cx.stroke(d.path)}
   // moving water
@@ -76,7 +83,7 @@ function draw(now){
   for(let j=Math.max(0,Math.floor(b0/130));j<=Math.min(25,b1/130);j++)for(let i=Math.max(0,Math.floor(a0/170));i<=Math.min(28,a1/170);i++){const x=(i+hash(i,j,61))*170,y=(j+hash(i,j,62))*130;if([0,60,-60].some(q=>ownerAt(x+q,y)>=0||ownerAt(x,y+q)>=0))continue;const o=Math.sin(t*.9+i*2+j)*12;cx.beginPath();cx.moveTo(x-24+o,y);cx.quadraticCurveTo(x-12+o,y-12,x+o,y);cx.quadraticCurveTo(x+12+o,y-12,x+24+o,y);cx.stroke()}
   for(const[x,y,rx,ry,p]of SHIPS){const a=t*.035+p,u=x+Math.cos(a)*rx,v=y+Math.sin(a)*ry;if(ownerAt(u,v)>=0)continue;cx.save();cx.translate(u,v);cx.scale(Math.sin(a)>0?-30:30,30);cx.lineWidth=.09;cx.strokeStyle=INK;cx.lineJoin='round';g=cx;F('#8a4a2f',[[-1,-.25],[1,-.25],[.65,.2],[-.7,.2]]);L([0,-.25],[0,-1.5]);F('#fff7e8',[[.06,-1.45],[.85,-.45],[.06,-.42]]);F('#d92f2a',[[-.06,-1.3],[-.65,-.45],[-.06,-.42]]);cx.restore()}
   cx.lineWidth=10;cx.strokeStyle=INK;cx.strokeRect(-60,-60,W+120,H+120);cx.lineWidth=26;cx.strokeStyle='#ffd23f';cx.strokeRect(-82,-82,W+164,H+164);cx.lineWidth=10;cx.strokeStyle=INK;cx.strokeRect(-104,-104,W+208,H+208);
-  cx.save();cx.translate(4560,3010);cx.scale(150,150);g=cx;cx.lineWidth=.035;cx.strokeStyle=INK;O('#fff8e8',0,0,.86);O('#ffd23f',0,0,.7);star(0,0,.68,'#fff',4,.25);cx.save();cx.rotate(Math.PI/4);star(0,0,.45,'#168a96',4,.3);cx.restore();F('#d92f2a',[[-.13,0],[0,-.8],[.13,0]]);O(INK,0,0,.07);cx.restore();text('N',4560,2862,46);
+  cx.save();cx.translate(4560,3010);cx.scale(150,150);g=cx;cx.lineWidth=.035;cx.strokeStyle=INK;O('#fff8e8',0,0,.86);O('#ffd23f',0,0,.7);star(0,0,.68,'#fff',4,.25);cx.save();cx.rotate(Math.PI/4);star(0,0,.45,'#168a96',4,.3);cx.restore();F('#d92f2a',[[-.13,0],[0,-.8],[.13,0]]);O(INK,0,0,.07);cx.restore();cx.font='900 46px "Londrina Solid",Impact,sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.lineJoin='round';cx.lineWidth=11;cx.strokeStyle=INK;cx.strokeText('N',4560,2862);cx.fillStyle='#fff';cx.fillText('N',4560,2862);
   if(sel){cx.lineWidth=10/Math.max(cam.s,.3)*.55;cx.strokeStyle='#fff';cx.stroke(sel.path);cx.lineWidth*=.55;cx.strokeStyle='#d92f2a';cx.setLineDash([26,16]);cx.lineDashOffset=-t*26;cx.stroke(sel.path);cx.setLineDash([])}
   if(lens==='art'&&cam.s<1.1){cx.globalAlpha=Math.min(.8,(1.1-cam.s)*1.4);for(const c of CLOUDS){const x=((c.x+t*c.v)%(W*1.3))-W*.15,s=c.s;if(ownerAt(x,c.y)>=0&&ownerAt(x+s,c.y)>=0)cx.globalAlpha=Math.min(.42,(1.1-cam.s));else cx.globalAlpha=Math.min(.85,(1.1-cam.s)*1.5);cx.fillStyle='#fff';cx.beginPath();for(const[a,b,r]of[[0,0,.5],[.5,-.18,.62],[1.05,0,.48],[.5,.12,.55]]){cx.moveTo(x+a*s+r*s*.6,c.y+b*s);cx.ellipse(x+a*s,c.y+b*s,r*s*.6,r*s*.36,0,0,7)}cx.fill()}cx.globalAlpha=1}
   cx.restore();drawLabels();drawBrick();drawMini();return miss;
@@ -85,22 +92,28 @@ let mb=null;
 function drawMini(){const far=cam.s<fit()*1.25;document.body.classList.toggle('far',far);if(far)return;if(!mb){mb=document.createElement('canvas');mb.width=292;mb.height=200;const x=mb.getContext('2d'),s=292/W;x.scale(s,200/H);x.fillStyle=SEA;x.fillRect(0,0,W,H);for(const d of DOMAINS){x.fillStyle=d.c;x.fill(d.path);x.lineWidth=14;x.strokeStyle=INK;x.stroke(d.path)}}
   mx.drawImage(mb,0,0);const[a,b]=W2(0,0),[c,d]=W2(vw,vh),k=292/W,l=200/H;mx.lineWidth=4;mx.strokeStyle=INK;mx.strokeRect(a*k,b*l,(c-a)*k,(d-b)*l);mx.lineWidth=2;mx.strokeStyle='#ffd23f';mx.strokeRect(a*k,b*l,(c-a)*k,(d-b)*l)}
 let last=0;
-function loop(now){requestAnimationFrame(loop);if(fly){const k=Math.min(1,(now-fly.t)/(fly.ms||900)),e=k*k*(3-2*k),{a,b}=fly;cam.s=a.s*Math.pow(b.s/a.s,e);cam.x=a.x+(b.x-a.x)*e;cam.y=a.y+(b.y-a.y)*e;if(k===1)fly=null;clamp();dirty=true}
+// Zooming glides: input moves the goal, and each frame closes part of the gap, keeping the point under the cursor still
+let aim=null,prev=0;
+const limit=s=>Math.max(fit()*.8,Math.min(4.5,s));
+function zoomTo(x,y,f,soft){if(still.matches)return zoomAt(x,y,f);fly=null;aim={x,y,s:limit((aim?aim.s:cam.s)*f),soft};dirty=true}
+function ease(dt){const l=Math.log(aim.s/cam.s),{x,y,s,soft}=aim;if(Math.abs(l)<.0008){place(x,y,s);aim=null;return}place(x,y,cam.s*Math.exp(l*(1-Math.exp(-dt/soft))))}
+function place(x,y,s){const[a,b]=W2(x,y);cam.s=s;clamp();cam.x=a-(x-vw/2)/cam.s;cam.y=b-(y-vh/2)/cam.s;clamp();dirty=true}
+function loop(now){requestAnimationFrame(loop);const dt=Math.min(50,now-prev);prev=now;if(aim&&!fly)ease(dt);if(fly){const k=Math.min(1,(now-fly.t)/(fly.ms||900)),e=k*k*(3-2*k),{a,b}=fly;cam.s=a.s*Math.pow(b.s/a.s,e);const m=Math.abs(b.s/a.s-1)<.05?e:(1/cam.s-1/a.s)/(1/b.s-1/a.s);cam.x=a.x+(b.x-a.x)*m;cam.y=a.y+(b.y-a.y)*m;if(k===1)fly=null;aim=null;clamp();dirty=true}
   if(!dirty&&(still.matches||now-last<45))return;last=now;dirty=draw(now)}
 
 // ---- pointer, wheel, keys
 const ptr=new Map();let moved=0,pinch=0;
 const pick=(x,y)=>{for(let i=labels.length-1;i>=0;i--){const l=labels[i];if(x>l.r[0]&&x<l.r[2]&&y>l.r[1]&&y<l.r[3])return l}const[u,v]=W2(x,y);if(Math.abs(v-wallY(u)+10)<50&&u>WALL[0][0]&&u<WALL.at(-1)[0])return{d:BY.shield};const o=ownerAt(u,v);return o>=0?{d:DOMAINS[o]}:null};
-function zoomAt(x,y,f){const[a,b]=W2(x,y);cam.s*=f;clamp();cam.x=a-(x-vw/2)/cam.s;cam.y=b-(y-vh/2)/cam.s;clamp();fly=null;dirty=true}
-cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);if(ptr.size===1)moved=0;pinch=0;fly=null;$('hits').hidden=true};
+function zoomAt(x,y,f){place(x,y,cam.s*f);fly=aim=null}
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);if(ptr.size===1)moved=0;pinch=0;fly=aim=null;$('hits').hidden=true};
 cv.onpointermove=e=>{const p=ptr.get(e.pointerId);if(!p){cv.classList.toggle('hot',!!pick(e.clientX,e.clientY));return}const dx=e.clientX-p[0],dy=e.clientY-p[1];p[0]=e.clientX;p[1]=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
   if(ptr.size===2){const[a,b]=[...ptr.values()],D=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoomAt((a[0]+b[0])/2,(a[1]+b[1])/2,D/pinch);pinch=D}else{cam.x-=dx/cam.s;cam.y-=dy/cam.s;clamp();cv.classList.add('drag')}dirty=true};
 cv.onpointerup=cv.onpointercancel=e=>{const n=ptr.size;ptr.delete(e.pointerId);pinch=0;cv.classList.remove('drag');if(n===1&&moved<7&&e.type==='pointerup'){const h=pick(e.clientX,e.clientY);if(h)h.v?go(h.v):h.film?go('film',h.film):h.who?go('person',h.who):go('domain',h.d.id,h.p)}};
-cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,Math.exp(-e.deltaY*(e.ctrlKey?.01:.0016)))},{passive:false});
-cv.onkeydown=e=>{const s=90/cam.s,m={ArrowLeft:[-s,0],ArrowRight:[s,0],ArrowUp:[0,-s],ArrowDown:[0,s]}[e.key];if(m){cam.x+=m[0];cam.y+=m[1];clamp();fly=null;dirty=true;e.preventDefault()}else if(e.key==='+'||e.key==='=')zoomAt(vw/2,vh/2,1.3);else if(e.key==='-')zoomAt(vw/2,vh/2,1/1.3)};
+cv.addEventListener('wheel',e=>{e.preventDefault();const d=Math.max(-240,Math.min(240,e.deltaY*[1,33,400][e.deltaMode]));zoomTo(e.clientX,e.clientY,Math.exp(-d*(e.ctrlKey?.01:.0016)),Math.abs(d)<50?60:105)},{passive:false});
+cv.onkeydown=e=>{const s=90/cam.s,m={ArrowLeft:[-s,0],ArrowRight:[s,0],ArrowUp:[0,-s],ArrowDown:[0,s]}[e.key];if(m){cam.x+=m[0];cam.y+=m[1];clamp();fly=aim=null;dirty=true;e.preventDefault()}else if(e.key==='+'||e.key==='=')glide(1.3);else if(e.key==='-')glide(1/1.3)};
 addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('tip').hidden){tip(false);HB.focus()}else if(!$('hits').hidden)$('hits').hidden=true;else shut()}else if(e.key==='/'&&e.target.tagName!=='INPUT'){e.preventDefault();$('q').focus()}});
-const glide=f=>{if(still.matches)return zoomAt(vw/2,vh/2,f);const s=Math.max(fit()*.8,Math.min(4.5,(fly?fly.b.s:cam.s)*f));fly={a:{...cam},b:{x:cam.x,y:cam.y,s},t:performance.now(),ms:450}};$('in').onclick=()=>glide(1.5);$('out').onclick=()=>glide(1/1.5);$('home').onclick=()=>{shut();fly={a:{...cam},b:home(),t:performance.now()}};
-const jump=e=>{if(e.type==='pointermove'&&!e.buttons)return;const r=mini.getBoundingClientRect();cam.x=(e.clientX-r.left)/r.width*W;cam.y=(e.clientY-r.top)/r.height*H;clamp();fly=null;dirty=true};mini.onpointerdown=mini.onpointermove=jump;
+const glide=f=>zoomTo(vw/2,vh/2,f,120);$('in').onclick=()=>glide(1.5);$('out').onclick=()=>glide(1/1.5);$('home').onclick=()=>{shut();fly={a:{...cam},b:home(),t:performance.now()}};
+const jump=e=>{if(e.type==='pointermove'&&!e.buttons)return;const r=mini.getBoundingClientRect();cam.x=(e.clientX-r.left)/r.width*W;cam.y=(e.clientY-r.top)/r.height*H;clamp();fly=aim=null;dirty=true};mini.onpointerdown=mini.onpointermove=jump;
 
 // ---- lenses
 const LENS={art:'Artwork',family:'Whose stories',rule:'Who rules',danger:'Danger'};
@@ -203,5 +216,5 @@ $('hits').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const[v,
 function route(){const h=location.hash.slice(1);if(!h)return;if(BY[h])go('domain',h);else if(FP[h])go(filmOn?'film':'warn',h);else if(h.startsWith('film-')){const i=REELS.findIndex(s=>s.id===h.slice(5));if(i>=0)go('reel',i)}else if(h.startsWith('who-')&&(PP[h.slice(4)]||CP[h.slice(4)]))go('person',h.slice(4));else if(h.startsWith('story-')){const i=STORY.findIndex(s=>s.id===h.slice(6));if(i>=0)go('chapter',i)}else if(['start','story','people','places','films','who','about','contribute'].includes(h))go(h);else if(h==='dev')go('contribute')}
 size();setLens('art');for(let j=0;j<Math.ceil(H*.25/TS);j++)for(let i=0;i<Math.ceil(W*.25/TS);i++)tiles.set('0/'+i+'/'+j,makeTile(0,i,j));
 const LG=document.querySelector('.logo'),glow=()=>LG.classList.add('glow');LG.onanimationend=()=>LG.classList.remove('glow');$('home').addEventListener('click',glow);{const i=new Image();i.onload=()=>setTimeout(glow,500);i.src='img/logo.png?v=1'} // glow once on every visit, when the picture is ready
-addEventListener('resize',size);addEventListener('hashchange',route);document.fonts?.ready.then(()=>dirty=true);setFilm(filmOn);route();let seen;try{seen=localStorage.getItem('atlas-seen');localStorage.setItem('atlas-seen','1')}catch{}if(!seen&&!location.hash.slice(1))go('start');requestAnimationFrame(loop);window.ATLAS_READY=true;
+addEventListener('resize',size);addEventListener('hashchange',route);{const redo=()=>{names.clear();dirty=true};document.fonts?.ready.then(redo);document.fonts?.addEventListener?.('loadingdone',redo)}setFilm(filmOn);route();let seen;try{seen=localStorage.getItem('atlas-seen');localStorage.setItem('atlas-seen','1')}catch{}if(!seen&&!location.hash.slice(1))go('start');requestAnimationFrame(loop);window.ATLAS_READY=true;
 }
