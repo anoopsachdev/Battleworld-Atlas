@@ -35,6 +35,10 @@ Check the data links after editing (needs Node):
 node tools/check.mjs
 ```
 
+## Help make it better
+
+Is someone missing from the map? Is a piece of Battleworld lore wrong? Is there new *Secret Wars* news to add? [Suggest it here](https://github.com/anoopsachdev/Battleworld-Atlas/issues/new), or make the change and open a pull request. For lore and news, please include a link to where you read it.
+
 ## Fan project notice
 
 This project isn't affiliated with, sponsored by or endorsed by Marvel or Disney. Marvel owns the characters, names and stories mentioned here. All of the artwork is original and drawn in code, with no Marvel art, logos or costume designs, and the summaries were written for this project.
