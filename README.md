@@ -12,14 +12,14 @@ An unofficial, fan-made guide to Battleworld, the patchwork planet from Marvel's
 - A short introduction for people who have never read the comics
 - 59 comics characters: what each one does on Battleworld, how it ends, and who they cross paths with
 - The comics story in ten picture chapters
-- Optional film notes: *Doomsday* in nine scenes matched to the comics, 51 film characters placed on the map, and who is confirmed or reported for *Avengers: Secret Wars*
+- Optional MCU notes: *Doomsday* in nine scenes matched to the comics, 51 film characters placed on the map, and who is confirmed or reported for *Avengers: Secret Wars*
 - An original banner for every character, with a line explaining its symbols
 
-Comics plot points are shown openly. Film spoilers stay hidden until you turn film notes on.
+Comics plot points are shown openly. Film spoilers stay hidden until you turn MCU notes on.
 
 ## How accurate is it?
 
-Domain names, rulers and reading lists were checked against published guides. Every film character is labelled by how solid the evidence for their return is, and guesses are marked as guesses. The map layout, borders, scenery and danger ratings are my own, not a published Marvel map. Film notes were last checked on December 23, 2026.
+Domain names, rulers and reading lists were checked against published guides. Every film character is labelled by how solid the evidence for their return is, and guesses are marked as guesses. The map layout, borders, scenery and danger ratings are my own, not a published Marvel map. MCU notes were last checked on December 23, 2026.
 
 ## Run it
 
