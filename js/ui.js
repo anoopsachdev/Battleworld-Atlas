@@ -96,7 +96,7 @@ cv.onpointermove=e=>{const p=ptr.get(e.pointerId);if(!p){cv.classList.toggle('ho
 cv.onpointerup=cv.onpointercancel=e=>{const n=ptr.size;ptr.delete(e.pointerId);pinch=0;cv.classList.remove('drag');if(n===1&&moved<7&&e.type==='pointerup'){const h=pick(e.clientX,e.clientY);if(h)h.v?go(h.v):h.film?go('film',h.film):h.who?go('person',h.who):go('domain',h.d.id,h.p)}};
 cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,Math.exp(-e.deltaY*(e.ctrlKey?.01:.0016)))},{passive:false});
 cv.onkeydown=e=>{const s=90/cam.s,m={ArrowLeft:[-s,0],ArrowRight:[s,0],ArrowUp:[0,-s],ArrowDown:[0,s]}[e.key];if(m){cam.x+=m[0];cam.y+=m[1];clamp();fly=null;dirty=true;e.preventDefault()}else if(e.key==='+'||e.key==='=')zoomAt(vw/2,vh/2,1.3);else if(e.key==='-')zoomAt(vw/2,vh/2,1/1.3)};
-addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('hits').hidden)$('hits').hidden=true;else shut()}else if(e.key==='/'&&e.target.tagName!=='INPUT'){e.preventDefault();$('q').focus()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('tip').hidden){tip(false);HB.focus()}else if(!$('hits').hidden)$('hits').hidden=true;else shut()}else if(e.key==='/'&&e.target.tagName!=='INPUT'){e.preventDefault();$('q').focus()}});
 $('in').onclick=()=>zoomAt(vw/2,vh/2,1.5);$('out').onclick=()=>zoomAt(vw/2,vh/2,1/1.5);$('home').onclick=()=>{shut();fly={a:{...cam},b:home(),t:performance.now()}};
 const jump=e=>{if(e.type==='pointermove'&&!e.buttons)return;const r=mini.getBoundingClientRect();cam.x=(e.clientX-r.left)/r.width*W;cam.y=(e.clientY-r.top)/r.height*H;clamp();fly=null;dirty=true};mini.onpointerdown=mini.onpointermove=jump;
 
@@ -123,7 +123,7 @@ const flags=(l,b)=>`<div class="flags">${l.map(b).join('')}</div>`;
 const statusKey=l=>`<p class="keys">${Object.entries(STATUS).filter(([k])=>l.some(id=>face(id).status===k)).map(([,v])=>`<span class="tag"><i style="background:${v[1]}"></i>${v[0]}</span>`).join('')}</p>`;
 function show(html,after){$('panel').hidden=false;$('body').innerHTML=html;$('body').scrollTop=0;after&&after()}
 function shut(){$('panel').hidden=true;sel=null;dirty=true;mark('');setHash('')}
-const mark=v=>document.querySelectorAll('nav button,.help').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+const mark=v=>document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
 const setHash=h=>{try{history.replaceState(null,'',h?'#'+h:location.pathname)}catch{}};
 const reel=()=>`<div class="reel" tabindex="0" aria-label="Doomsday timeline">${REELS.map((s,i)=>`<button data-go="reel:${i}"><canvas data-scene="${s.art}"></canvas><b>${i+1}. ${s.t}</b><span>${s.tease}</span></button>`).join('')}</div><div class="step"><button data-reel="-1">Earlier</button><button data-reel="1">Later</button></div>`;
 const at0=()=>$('body').querySelector('canvas');
@@ -170,7 +170,6 @@ const VIEW={
   <h3>What Marvel has said</h3><p>The Russo brothers are directing again, and the main shoot starts on January 6, 2027. They have said both films borrow from the 1984 and the 2015 Secret Wars comics. Kevin Feige points to Jonathan Hickman’s run, and says the film will launch a new era in 2028.</p>
   ${filmOn?`<h3>Marvel’s accounts hail Doom</h3><p>${FILMS[1].tease} ${FILMS[1].sp} Marvel hasn’t commented on it. A line after the credits promises that God Emperor Doom will return.</p>`:''}<p class="src">Correct as of December 23, 2026.</p>${more(['M','C','AD','AC','I','B','AE','Y','Z'])}`,emb)},
  warn(){mark('');sel=null;show(`<h2>Seen Doomsday?</h2><p>Film notes add the story of Avengers: Doomsday, its cast and its places to the map and the cards. They give away the whole film, including the ending.</p><div class="step"><button data-film="1">Show film notes</button><button data-film="0">Not yet</button></div>`)},
- contribute(){mark('contribute');sel=null;setHash('contribute');show(`<h2>Contribute</h2><p>Someone missing? Lore wrong? New Secret Wars news? Add it on GitHub, or just tell me there.</p><p><a href="${REPO}" target="_blank" rel="noopener">Open the GitHub repo</a></p>`)},
  about(){mark('');sel=null;setHash('about');show(`<h2>About this atlas</h2><p>This is an unofficial fan project. It isn’t affiliated with or endorsed by Marvel, which owns the characters and stories named here.</p><p>All of the artwork is original and drawn in code. Banners use symbols instead of likenesses, and no Marvel art, logos or costume designs are used. The summaries are written for this page.</p><h3>How accurate is it?</h3><p>Domains, rulers and stories were checked against published guides and issue summaries. Film notes come from reviews and explainers, and guesses are marked as guesses.</p><p>The layout is mine. It keeps a few facts, such as Doomstadt near the middle and the three forbidden lands south of the Shield, and invents the rest.</p><h3>Getting around</h3><p>Drag to move, scroll or pinch to zoom, and click anything, including the banners that appear as you zoom in. Film notes add red pins and framed groups in the sea, with every film character in place. Press / to search, and Escape to close a card.</p>${more(Object.keys(SOURCES))}`)}
 };
 // Small round badge with a domain's landmark
@@ -181,9 +180,13 @@ function spot(f,id){if(!f)return;if(f.at)return flyTo(BY[f.at].sx,BY[f.at].sy-60
 function setFilm(on){filmOn=on;try{localStorage.setItem('atlas-film',on?'1':'0')}catch{}$('film').textContent='Film notes: '+(on?'on':'off');$('film').classList.toggle('on',on);$('film').setAttribute('aria-pressed',on);clamp();dirty=true}
 $('film').onclick=()=>{if(!filmOn)return go('warn');setFilm(false);if(view&&!$('panel').hidden)['film','reel','who','cast'].includes(view[0])||view[0]==='person'&&!PP[view[1]]?go('films'):go(...view)};
 let pending=null;
-function go(v,a,b){if(v==='warn'){pending=view&&view[0]!=='warn'&&(['reel','who','film'].includes(view[0])||view[0]==='person'&&!PP[view[1]])?view:null}view=[v,a,b];VIEW[v](a,b);dirty=true}
+// The small Contribute bubble under the title
+const HB=document.querySelector('.help'),tip=on=>{$('tip').hidden=!on;HB.setAttribute('aria-expanded',on)};
+HB.onclick=()=>tip($('tip').hidden);$('tip').querySelector('a').href=REPO;
+addEventListener('pointerdown',e=>{if(!e.target.closest('#tip,.help'))tip(false)},true);
+function go(v,a,b){if(v==='contribute')return tip(true);if(v==='warn'){pending=view&&view[0]!=='warn'&&(['reel','who','film'].includes(view[0])||view[0]==='person'&&!PP[view[1]])?view:null}view=[v,a,b];VIEW[v](a,b);dirty=true}
 $('body').onclick=e=>{const b=e.target.closest('[data-go]');if(b){const[v,a]=b.dataset.go.split(':');go(v,a);return}const f=e.target.closest('[data-film]');if(f){if(f.dataset.film==='0')return shut();setFilm(true);if(view[0]==='warn')pending?go(...pending):go('films');else{const y=$('body').scrollTop;go(...view);$('body').scrollTop=y}return}const r=e.target.closest('[data-reel]');if(r)r.closest('.step').previousElementSibling.scrollBy({left:r.dataset.reel*290,behavior:still.matches?'auto':'smooth'})};
-$('close').onclick=shut;document.querySelector('nav').onclick=e=>{const v=e.target.dataset.v;if(v)go(v)};document.querySelectorAll('.help').forEach(b=>b.onclick=()=>go(b.dataset.v));
+$('close').onclick=shut;document.querySelector('nav').onclick=e=>{const v=e.target.dataset.v;if(v)go(v)};
 // ---- search
 const fold=s=>s.toLowerCase().replace(/[^a-z0-9 ]/g,'');
 const IDX=[...KNOWN.map(([n,id])=>[n,PP[id].name===n?'Character in '+BY[PP[id].at].name:'See '+PP[id].name,'person:'+id]),...DOMAINS.map(d=>[d.name,d.from,'domain:'+d.id]),...PLACES.map(p=>[p.name,'Place in '+p.d.name,'place:'+p.id]),...PEOPLE.filter(p=>!KNOWN.some(k=>k[0]===p.name)).map(p=>[p.name,'Character in '+BY[p.at].name,'person:'+p.id])];

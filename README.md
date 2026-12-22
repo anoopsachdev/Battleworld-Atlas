@@ -37,7 +37,7 @@ node tools/check.mjs
 
 ## Help make it better
 
-Is someone missing from the map? Is a piece of Battleworld lore wrong? Is there new *Secret Wars* news to add? [Suggest it here](https://github.com/anoopsachdev/Battleworld-Atlas/issues/new), or make the change and open a pull request. For lore and news, please include a link to where you read it.
+Know something this map doesn't? [Suggest it here](https://github.com/anoopsachdev/Battleworld-Atlas/issues/new), or make the change and open a pull request. Please include a link to where you read it.
 
 ## Fan project notice
 
