@@ -2,6 +2,8 @@
 
 An unofficial, fan-made guide to Battleworld, the patchwork planet from Marvel's 2015 *Secret Wars* comics. It's made for anyone who walked out of *Avengers: Doomsday* wanting to know what that place is, who lives there and where the story could go next.
 
+**[Open the atlas](https://battleworld-map.vercel.app/)**
+
 ![The Kingdom of Manhattan on the illustrated map, with character banners and an open card](docs/map.jpg)
 
 ## What's in it
