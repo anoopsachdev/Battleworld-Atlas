@@ -2,7 +2,7 @@
 const $=i=>document.getElementById(i),cv=$('map'),cx=cv.getContext('2d'),mini=$('mini'),mx=mini.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)');
 const PP={};PEOPLE.forEach(p=>PP[p.id]=p);
 // Stand each banner on open ground, clear of the landmark, place names and other banners
-const taken=[...PLACES.map(p=>[p.x-85,p.y-22,p.x+85,p.y+42]),...DOMAINS.map(d=>[d.sx-125,d.sy-105,d.sx+125,d.sy+130])];
+const taken=[...PLACES.map(p=>[p.x-85,p.y-22,p.x+85,p.y+42]),...DOMAINS.map(d=>[d.sx-125,d.sy-105,d.sx+125,d.sy+130]),...FILM_PLACES.map(f=>[BY[f.at].sx-135,BY[f.at].sy-200,BY[f.at].sx+135,BY[f.at].sy-100])];
 function openGround(d,i){for(const need of[4,2,0])for(let R=120;R<620;R+=30)for(let k=0;k<20;k++){const a=(k*7%20)*Math.PI/10+i,x=d.sx+Math.cos(a)*R,y=d.sy+Math.sin(a)*R,b=[x-34,y-80,x+34,y+18];
   if([[0,0],[-30,0],[30,0],[-28,-74],[28,-74]].filter(t=>ownerAt(x+t[0],y+t[1])===d.i).length<=need||ownerAt(x,y)!==d.i)continue;if(taken.some(t=>b[0]<t[2]&&b[2]>t[0]&&b[1]<t[3]&&b[3]>t[1]))continue;taken.push(b);return[x,y]}return snap(d,d.sx+100,d.sy+100,12)}
 for(const d of DOMAINS){const q=PEOPLE.filter(p=>p.at===d.id);q.forEach((p,i)=>{if(d.wall){p.mx=d.x+(i-(q.length-1)/2)*330+140;p.my=wallY(p.mx)-70;return}[p.mx,p.my]=openGround(d,i)})}
