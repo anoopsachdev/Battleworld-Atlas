@@ -54,4 +54,9 @@ modok:['bullseye','#c8702f','#6a4f9a','rays','A target with his own opinion of h
 howard:['rainhat','#4a6f8a','#ffb03a','stripes','A hat, the rain and an unpaid bill.'],
 kaufmann:['biplane','#4f8a4a','#ffd08a','waves','A small plane making a large mistake.'],
 ultron:['circuit','#5f6a74','#ff4a3a','grid','A circuit with no way out and nobody inside.'],
-khonshu:['moonpyramid','#26305a','#f0e6c0','stars','A full moon with a pyramid built up to meet it.']};
+khonshu:['moonpyramid','#26305a','#f0e6c0','stars','A full moon with a pyramid built up to meet it.'],
+starlord:['microphone','#27507a','#ffb03a','stars','A stage microphone, for a hero hiding in plain hearing.'],
+wanda:['thread','#8f2440','#f4ecdc','diamonds','A red thread that could unravel the whole kingdom, if it were pulled.'],
+shiklah:['scepter','#3a5a48','#c77bd0','dots','A broken scepter with one piece still missing.'],
+nomad:['elevator','#4a5230','#ffd84a','chevrons','An elevator that opens on the wrong world.']
+};
