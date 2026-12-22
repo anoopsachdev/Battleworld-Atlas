@@ -41,7 +41,7 @@ Know something this map doesn't? [Suggest it here](https://github.com/anoopsachd
 
 ## Fan project notice
 
-This project isn't affiliated with, sponsored by or endorsed by Marvel or Disney. Marvel owns the characters, names and stories mentioned here. All of the artwork is original and drawn in code, with no Marvel art, logos or costume designs, and the summaries were written for this project.
+This project isn't affiliated with, sponsored by or endorsed by Marvel or Disney. Marvel owns the characters, names and stories mentioned here. The logo is a fan redraw of Marvel's Battleworld sphere. All of the other artwork is original and drawn in code, and the summaries were written for this project.
 
 The idea of a big explorable illustrated map was inspired by [karpathy.ai/usaciv](https://karpathy.ai/usaciv). None of its code, art or text is used.
 
