@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Battleworld Atlas</title>
+<meta name="claude:search" content="An unofficial fan atlas of Battleworld from the 2015 Secret Wars comics, with notes on the Avengers films. Pan and zoom an illustrated comic-ink map of 41 domains, open cards on places and people with original banner art, follow the story as a picture timeline, and compare comics with films. Film spoilers stay hidden until clicked. A strategy-game style interactive world map.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Londrina+Solid:wght@400;900&family=Barlow:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/atlas.css"></head><body>
+<canvas id="map" tabindex="0" aria-label="Illustrated map of 41 domains. Arrow keys move, plus and minus zoom. Use Places for a full list."></canvas>
+<header><h1><button id="home" title="Show the whole planet">Battleworld Atlas</button><small>An unofficial fan project</small></h1>
+<div id="find"><input id="q" type="search" placeholder="Search places and people" aria-label="Search places and people" autocomplete="off"><ul id="hits" hidden></ul></div>
+<nav><button data-v="story">Story</button><button data-v="people">People</button><button data-v="places">Places</button><button data-v="films">Films</button><button data-v="about">About</button></nav></header>
+<aside id="panel" hidden aria-live="polite"><button id="close" aria-label="Close panel">×</button><div id="body"></div></aside>
+<div id="tools"><button id="film" aria-pressed="false">Film layer: off</button><div id="lens" role="group" aria-label="Map lenses"></div><div id="key"></div></div>
+<div id="zoom"><button id="in" aria-label="Zoom in">+</button><button id="out" aria-label="Zoom out">−</button></div>
+<canvas id="mini" width="292" height="200" aria-label="Minimap. Click to jump."></canvas>
+<script src="js/data/domains.js"></script><script src="js/data/people.js"></script><script src="js/data/story.js"></script><script src="js/data/films.js"></script><script src="js/data/banners.js"></script>
+<script src="js/map.js"></script><script src="js/render.js"></script><script src="js/art.js"></script><script src="js/ui.js"></script></body></html>
