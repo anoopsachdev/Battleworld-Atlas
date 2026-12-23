@@ -12,7 +12,7 @@ const BULK={};'mesa .97 .87 furnace .63 1.73 block .63 1.07 crystal .6 1.63 fern
   const over=q=>{const[u,t]=q.lm?[2,3]:BULK[q.k]||[1,1.7];return Math.abs(x-q.x)<hw*s+u*q.s+2.5&&y-ht*s<q.y+4&&y+4>q.y-t*q.s};
   if(round(props,x,y,over)||round(taken,x,y,over)||round(specks,x,y,q=>Math.abs(x-q.x)<hw*s+5&&q.y>y-2&&q.y<y+11))continue;
   if([[-26,0],[26,0],[0,-34],[0,14]].some(t=>ownerAt(x+t[0],y+t[1])!==o)||Math.abs(y-wallY(x))<100&&x>800&&x<4050&&!d.isle||nearSeat(x,y,d)||byRiver(x,y))continue;
-  const q={k,x,y,s,d,v:Math.floor(hash(i,j,85)*3),at:.25*Math.pow(3.6,hash(i,j,86)),ms:450+hash(i,j,87)*350,up:0,seen:-9};
+  const q={k,x,y,s,d,v:Math.floor(hash(i,j,85)*3),at:.55*Math.pow(1.75,hash(i,j,86)),ms:450+hash(i,j,87)*350,up:0,seen:-9};
   file(taken,80,x,y,q);file(MIDS,MC,x,y,q)}
  for(const l of MIDS.values())l.sort((a,b)=>a.y-b.y)}
 // Each one takes its own half second or so to rise, however fast the zoom moves
@@ -21,7 +21,7 @@ const midStamps=new Map();
 function midStamp(q,n){const id=q.k+q.d.id+q.v+'/'+n;let c=midStamps.get(id);if(!c){c=document.createElement("canvas");c.width=c.height=n*4;const x=c.getContext('2d');x.scale(n,n);prop(x,{k:q.k,d:q.d,x:2,y:3.2,s:1,r:q.v/3+.15});midStamps.set(id,c)}return c}
 function drawMids(cx,s,z,dpr,x0,y0,x1,y1,S2,still,now){
   pace.dt=Math.min(34,now-(pace.at||now));pace.at=now;pace.busy=false;if(!pace.n)pace.was=z;pace.n++;
-  if(z>=.25||pace.left){let n=0;
+  if(z>=.55||pace.left){let n=0;
     for(let j=Math.floor((y0-10)/MC);j<=(y1+50)/MC;j++)for(let i=Math.floor((x0-40)/MC);i<=(x1+40)/MC;i++)for(const q of MIDS.get(i+','+j)||[]){
       if(q.seen<pace.n-1)q.up=pace.was>q.at?1:0;q.seen=pace.n;const to=z>q.at?1:0;
       if(q.up!==to){q.up=still?to:to?Math.min(1,q.up+pace.dt/q.ms):Math.max(0,q.up-pace.dt/q.ms);if(q.up!==to)pace.busy=true}

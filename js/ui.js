@@ -9,8 +9,12 @@ const taken=[...PLACES.map(p=>[p.x-85,p.y-22,p.x+85,p.y+42]),...DOMAINS.map(d=>[
 function openGround(d,i){for(const need of[4,2,0])for(let R=120;R<620;R+=30)for(let k=0;k<20;k++){const a=(k*7%20)*Math.PI/10+i,x=d.sx+Math.cos(a)*R,y=d.sy+Math.sin(a)*R,b=[x-34,y-80,x+34,y+18];
   if([[0,0],[-30,0],[30,0],[-28,-74],[28,-74]].filter(t=>ownerAt(x+t[0],y+t[1])===d.i).length<=need||ownerAt(x,y)!==d.i)continue;if(taken.some(t=>b[0]<t[2]&&b[2]>t[0]&&b[1]<t[3]&&b[3]>t[1]))continue;taken.push(b);return[x,y]}return snap(d,d.sx+100,d.sy+100,12)}
 for(const d of DOMAINS){const q=PEOPLE.filter(p=>p.at===d.id);q.forEach((p,i)=>{if(d.wall){p.mx=d.x+(i-(q.length-1)/2)*330+140;p.my=wallY(p.mx)-70;return}[p.mx,p.my]=openGround(d,i)})}
-// The best-known people come up first as you zoom in, then everyone else
-PEOPLE.forEach((p,i)=>{const k=KNOWN.findIndex(q=>q[1]===p.id);p.up=k>=0?.24+.1*k/KNOWN.length:.34+.2*hash(i,9)});
+// A few stand slightly elsewhere, so their names fit early
+{const m='franklin 2420 1220 doom 2400 1720 sue 2230 1467 valeria 2560 1680 strange 4287 410 reed 1846 1673 tchalla 3818 656 cyclops 4635 484 peter 2056 1237 miles 2059 1394 ross 2320 340 jamie 2600 1000 medusa 2087 1592 blackbolt 1697 1438 zhengzu 3319 853 magneto 3086 1829 kelly 1544 815 kate 1918 800 rogers 974 1654 arkon 514 300 howard 3883 2020 starlord 1747 1301 wanda 2730 2142 carol 1225 2149 thor 2956 1297 sinister 890 2190 apocalypse 2798 320 maestro 2140 281 logan 761 582 shehulk 268 1900 shangchi 3191 832 parker 2293 1872 regent 2647 1817 osborn 4000 1527 stark 603 1511 morgan 338 260 kaufmann 3665 959 ultron 2324 2747 nomad 1144 1607 johnny 2600 1440'.split(' ');for(let i=0;i<m.length;i+=3)[PP[m[i]].mx,PP[m[i]].my]=[+m[i+1],+m[i+2]];for(const[k,x]of[['ben',2200],['thanos',2730],['brand',3060]])[PP[k].mx,PP[k].my]=[x,wallY(x)-70]}
+// Zoom order: land names, the best-known people, everyone else, smaller places, medium scenery (mid.js), tiny objects (tiny.js)
+PEOPLE.forEach((p,i)=>{const k=KNOWN.findIndex(q=>q[1]===p.id);p.rank=k<0?99+i:k;p.up=k>=0?.235+.07*k/KNOWN.length:.3+.12*hash(i,9);p.tag=p.name.replace(/ \(.*/,'')});
+PLACES.forEach(p=>p.up=.42+.1*hash(p.x|0,p.y|0,8));
+const RANKED=[...PEOPLE].sort((a,b)=>a.rank-b.rank);
 let vw=1,vh=1,dpr=1,cam={x:2430,y:1650,s:.25},fly=null,lens='art',sel=null,filmOn=false,dirty=true,labels=[];try{filmOn=localStorage.getItem('atlas-film')==='1'}catch{}
 const fit=()=>filmOn?Math.min(vw/(W+90),(vh-top()-(vw>640?74:0))/(H+90)):Math.min(vw/(W-250),(vh-top())/(H-150)),top=()=>document.querySelector('header').offsetHeight,home=()=>({x:W/2-(filmOn?0:20),y:H/2-(top()-(filmOn&&vw>640?74:0))/2/fit(),s:fit()});
 function clamp(){cam.s=Math.max(fit()*.8,Math.min(4.5,cam.s));cam.x=Math.max(0,Math.min(W,cam.x));cam.y=Math.max(0,Math.min(H,cam.y))}
@@ -44,22 +48,41 @@ function text(s,x,y,px,fill='#fff',w=900){const n=Math.ceil(Math.log(px*dpr)/.14
   if(!c){const p=Math.exp(n*.14),font=`${w} ${p}px "Londrina Solid",Impact,sans-serif`,o=Math.max(3.5*dpr,p*.24);c=document.createElement('canvas');let q=c.getContext('2d');q.font=font;c.width=Math.ceil(q.measureText(s).width+o*2+4);c.height=Math.ceil(p*1.5+o*2);q=c.getContext('2d');
     q.font=font;q.textAlign='center';q.textBaseline='middle';q.lineJoin='round';q.lineWidth=o;q.strokeStyle=INK;q.strokeText(s,c.width/2,c.height/2);q.fillStyle=fill;q.fillText(s,c.width/2,c.height/2);c.p=p;names.set(id,c);if(names.size>900)names.delete(names.keys().next().value)}
   const k=px/c.p;cx.drawImage(c,x-c.width*k/2,y-c.height*k/2,c.width*k,c.height*k)}
+// Name widths, measured once and scaled
+const widths=new Map(),wide=(t,w)=>{let v=widths.get(w+t);if(!v){cx.font=`${w} 100px "Londrina Solid",Impact,sans-serif`;v=cx.measureText(t).width/100;widths.set(w+t,v)}return v};
+// A land's name, on two lines if it's long, moved up or down if something is in the way
+function landName(d,s,x,y,hit){const px=Math.max(13,Math.min(38,54*s+(d.id==='doomstadt'?4:0)));let ls=[d.name],m=wide(d.name,900);
+  if(m>5.6&&d.name.includes(' ')&&!d.wall){const q=d.name.split(' ');let best=1e9;for(let i=1;i<q.length;i++){const a=q.slice(0,i).join(' '),b=q.slice(i).join(' '),v=Math.max(wide(a,900),wide(b,900));if(v<best){best=v;ls=[a,b]}}m=best}
+  for(const o of[0,-px*1.3,px*1.2,-px*2.6]){const r=[x-m*px/2-4,y+o-px*.5*ls.length,x+m*px/2+4,y+o+px*.5*ls.length];if(!hit(r))return{r,px,ls,o}}}
+const landAt=d=>d.wall?[2420,2508]:[d.sx,d.sy+86],crosses=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
+const LANDS=[...DOMAINS].sort((a,b)=>(b.id==='doomstadt')-(a.id==='doomstadt')||(b.wall||0)-(a.wall||0)||b.bb[2]-b.bb[0]-(a.bb[2]-a.bb[0]));
+// A banner with its name under it, and a place's dot with its name
+const flagH=s=>Math.max(36,Math.min(150,76*s)),tagP=s=>Math.max(12,Math.min(22,13*s)),dotR=s=>Math.min(11,5+s*4),dotP=s=>Math.min(21,12+s*6);
+const flagBox=(q,s,x,y)=>{const h=flagH(s),w=Math.max(h*.75,wide(q.tag,400)*tagP(s)+6)/2;return[x-w,y-h,x+w,y+tagP(s)+6]};
+// A place's name goes below its dot, or above or beside it if that fits sooner
+const dotText=(p,s,x,y)=>{const w=wide(p.name,400)*dotP(s)/2+3,R=dotR(s),h=dotP(s);return[[x,y+R+h*.6+2],[x,y-R-h*.6-2],[x+R+w+2,y],[x-R-w-2,y]][p.side||0]};
+const dotBox=(p,s,x,y)=>{const w=wide(p.name,400)*dotP(s)/2+3,R=dotR(s),h=dotP(s)*.6+2,[a,b]=dotText(p,s,x,y);return[Math.min(x-R,a-w),Math.min(y-R,b-h),Math.max(x+R,a+w),Math.max(y+R,b+h)]};
+// Find how close you must be before each one fits. The more important one wins, and once shown it stays while you zoom in
+function settle(){const steps=[];for(let s=4.5;s>.07;s*=.95){const used=[];for(const d of LANDS){const[x,y]=landAt(d),n=landName(d,s,x*s,y*s,r=>used.some(u=>crosses(r,u)));if(n)used.push(n.r)}steps.push({s,used,marks:DOMAINS.filter(d=>!d.wall).map(d=>[(d.sx-62)*s,(d.sy-130)*s,(d.sx+62)*s,(d.sy+40)*s])})}
+  const fits=(q,box,x,y)=>{let n=0;for(;n<steps.length;n++){const{s,used,marks}=steps[n],b=box(q,s,x*s,y*s),on=u=>crosses(b,u);if(used.some(on)||box===flagBox&&marks.some(on))break}return n};
+  const keep=(q,box,x,y)=>{const n=fits(q,box,x,y);q.from=n?steps[n-1].s:9;for(const t of steps.slice(0,n))t.used.push(box(q,t.s,x*t.s,y*t.s))};
+  for(const q of RANKED)keep(q,flagBox,q.mx,q.my);
+  for(const p of PLACES){let best=-1,side=0;for(let i=0;i<4;i++){p.side=i;const n=fits(p,dotBox,p.x,p.y);if(n>best){best=n;side=i}}p.side=side;keep(p,dotBox,p.x,p.y)}}
+// Scenery that comes in later keeps clear of banners and names
+function clearing(){for(const[grid,tall]of[[MIDS,1],[TINIES,0]])for(const[k,l]of grid)grid.set(k,l.filter(q=>{const[u,t]=tall&&BULK[q.k]||[1,1],s=q.at,b=[(q.x-u*q.s)*s,(q.y-t*q.s)*s,(q.x+u*q.s)*s,(q.y+3)*s];
+  return!PEOPLE.some(p=>Math.abs(p.mx-q.x)<200&&Math.abs(p.my-q.y)<200&&crosses(b,flagBox(p,s,p.mx*s,p.my*s)))&&!PLACES.some(p=>Math.abs(p.x-q.x)<200&&Math.abs(p.y-q.y)<200&&crosses(b,dotBox(p,s,p.x*s,p.y*s)))}))}
 // How close the reader is, counted from the whole-planet view, so big screens also start with a clean overview
 const near1=s=>s*Math.min(1,.205/fit());
 function drawLabels(){
-  labels=[];const used=[];drawFilm(used);const s=cam.s,hit=r=>used.some(u=>r[0]<u[2]&&r[2]>u[0]&&r[1]<u[3]&&r[3]>u[1]);cx.textAlign='center';cx.textBaseline='middle';
-  const ds=[...DOMAINS].sort((a,b)=>(b===sel)-(a===sel)||(b.id==='doomstadt')-(a.id==='doomstadt')||(b.wall||0)-(a.wall||0)||b.bb[2]-b.bb[0]-(a.bb[2]-a.bb[0]));
-  for(const d of ds){const px=Math.max(13,Math.min(38,54*s+(d.id==='doomstadt'?4:0)));const[x,y]=S2(d.wall?2420:d.sx,d.wall?2508:d.sy+86);if(x<-200||x>vw+200||y<-40||y>vh+40)continue;
-    cx.font=`900 ${px}px "Londrina Solid",Impact,sans-serif`;let ls=[d.name],m=cx.measureText(d.name).width;
-    if(m>px*5.6&&d.name.includes(' ')&&!d.wall){const q=d.name.split(' ');let b=1,best=1e9;for(let i=1;i<q.length;i++){const v=Math.max(cx.measureText(q.slice(0,i).join(' ')).width,cx.measureText(q.slice(i).join(' ')).width);if(v<best){best=v;b=i}}ls=[q.slice(0,b).join(' '),q.slice(b).join(' ')];m=best}
-    let r=null;for(const o of[0,-px*1.3,px*1.2,-px*2.6]){const t=[x-m/2-4,y+o-px*.5*ls.length,x+m/2+4,y+o+px*.5*ls.length];if(!hit(t)){r=t;r.o=o;break}}if(!r)continue;
-    used.push(r);ls.forEach((l,i)=>text(l,x,y+r.o+(i-(ls.length-1)/2)*px*.95,px,d===sel?'#ffd23f':'#fff'));labels.push({r,d})}
-  if(s>.3)for(const p of PLACES){const f=grown(s,p.up||=.3+hash(p.x|0,p.y|0,8)*.12);if(!f)continue;const[x,y]=S2(p.x,p.y);if(x<-100||x>vw+100||y<-40||y>vh+40)continue;const R=Math.min(11,5+s*4)*f;
-    cx.beginPath();cx.arc(x,y,R,0,7);cx.fillStyle='#fff';cx.fill();cx.lineWidth=3;cx.strokeStyle=INK;cx.stroke();
-    if(f<1)continue;const px=Math.min(21,12+s*6),nm=p.name;cx.font=`400 ${px}px "Londrina Solid",sans-serif`;const m=cx.measureText(nm).width,r=[x-m/2-3,y+R+2,x+m/2+3,y+R+px+4];labels.push({r:[x-15,y-15,x+15,y+15],d:p.d,p});
-    if(!hit(r)){used.push(r);text(nm,x,y+R+px*.6+2,px,'#fff',400);labels.push({r,d:p.d,p})}}
-  if(near1(s)>.24)for(const q of PEOPLE){const f=grown(near1(s),q.up);if(!f)continue;const[x,y]=S2(q.mx,q.my),h=Math.max(36,Math.min(150,76*s))*f,w=h*.75;if(x<-w||x>vw+w||y<-h||y>vh+h)continue;const b=[x-w/2,y-h,x+w/2,y];if(s<.62&&hit(b))continue;cx.fillStyle='rgba(27,20,32,.3)';cx.beginPath();cx.ellipse(x+w*.12,y+3,w*.4,h*.06,0,0,7);cx.fill();cx.fillStyle='#6b4630';cx.fillRect(x-2,y-h*.9,4,h*.92);cx.drawImage(thumb(q.id),b[0],b[1],w,h);labels.push({r:b,who:q.id});
-    if(s>1.25){const px=Math.min(18,11*s*.8);cx.font=`400 ${px}px "Londrina Solid",sans-serif`;const nm=q.name.replace(/ \(.*/,''),m=cx.measureText(nm).width,t=[x-m/2,y+3,x+m/2,y+px+6];if(!hit(t)){used.push(t);text(nm,x,y+px*.6+4,px,'#fff',400)}}}
+  labels=[];const used=[];drawFilm(used);const s=cam.s,hit=r=>used.some(u=>crosses(r,u));cx.textAlign='center';cx.textBaseline='middle';
+  for(const d of sel?[sel,...LANDS.filter(d=>d!==sel)]:LANDS){const[x,y]=S2(...landAt(d));if(x<-200||x>vw+200||y<-160||y>vh+160)continue;const n=landName(d,s,x,y,hit);if(!n)continue;
+    used.push(n.r);n.ls.forEach((l,i)=>text(l,x,y+n.o+(i-(n.ls.length-1)/2)*n.px*.95,n.px,d===sel?'#ffd23f':'#fff'));labels.push({r:n.r,d})}
+  const z=near1(s);
+  if(z>.235)for(const q of RANKED){const f=grown(z,Math.max(q.up,near1(q.from)),.06);if(!f)continue;const[x,y]=S2(q.mx,q.my),t=flagBox(q,s,x,y);if(t[0]>vw||t[2]<0||t[1]>vh||t[3]<0)continue;const no=hit(t);if(no&&s<.62)continue;
+    const h=flagH(s)*f,w=h*.75;cx.fillStyle='rgba(27,20,32,.3)';cx.beginPath();cx.ellipse(x+w*.12,y+3,w*.4,h*.06,0,0,7);cx.fill();cx.fillStyle='#6b4630';cx.fillRect(x-2,y-h*.9,4,h*.92);cx.drawImage(thumb(q.id),x-w/2,y-h,w,h);
+    if(!no){used.push(t);const px=tagP(s);text(q.tag,x,y+px*.6+4,px,'#fff',400)}labels.push({r:no?[x-w/2,y-h,x+w/2,y]:t,who:q.id})}
+  if(z>.42)for(const p of PLACES){const f=grown(z,Math.max(p.up,near1(p.from)),.06);if(!f)continue;const[x,y]=S2(p.x,p.y),r=dotBox(p,s,x,y);if(r[0]>vw||r[2]<0||r[1]>vh||r[3]<0||hit(r))continue;const R=dotR(s),px=dotP(s);
+    used.push(r);cx.beginPath();cx.arc(x,y,R*f,0,7);cx.fillStyle='#fff';cx.fill();cx.lineWidth=3;cx.strokeStyle=INK;cx.stroke();text(p.name,...dotText(p,s,x,y),px,'#fff',400);labels.push({r:[Math.min(r[0],x-15),Math.min(r[1],y-15),Math.max(r[2],x+15),Math.max(r[3],y+15)],d:p.d,p})}
 }
 // A loose brick in the Shield, for developers who zoom right in 
 const BRICK={x:3392,w:24,h:12};BRICK.y=wallY(BRICK.x)-24;
@@ -73,7 +96,7 @@ function drawInset(f,used){const[x,y,w,h]=f.box,s=cam.s,[a,b]=S2(x,y),c=w*s,d=h*
   for(const q of f.cells){const[u,v]=S2(q.x,q.y),m=q.w*s,n=q.h*s;cx.drawImage(thumb(q.id),u-m/2,v,m,n);if(s>.45){labels.push({r:[u-m/2,v,u+m/2,v+n+20*s],who:q.id});const px=15*s;if(px>8.5){cx.font=`400 ${px}px "Londrina Solid",sans-serif`;cx.fillStyle=INK;cx.fillText(face(q.id).name.replace(/ \(.*|,.*/,''),u,v+n+12*s)}}}
   if(s<=.3){const px=Math.max(13,Math.min(18,c/9));text(f.name,a+c/2,b+d/2,px)}}
 function drawFilm(used){if(!filmOn)return;cx.textAlign='center';cx.textBaseline='middle';
-  const v=FP['f-vault'].box,[p,q]=S2(v[0]+v[2],v[1]+60),[e,k]=S2(BY.doomstadt.sx,BY.doomstadt.sy);cx.save();cx.setLineDash([12,10]);cx.lineCap='round';for(const[l,c]of[[7,INK],[3.5,'#ffd23f']]){cx.lineWidth=l;cx.strokeStyle=c;cx.beginPath();cx.moveTo(p,q);cx.quadraticCurveTo(p+(e-p)*.55,q,e,k);cx.stroke()}cx.restore();
+  const v=FP['f-vault'].box,[p,q]=S2(v[0]+v[2],v[1]+60),[e,k]=S2(BY.doomstadt.sx,BY.doomstadt.sy);cx.save();cx.globalAlpha=.5;cx.setLineDash([8,11]);cx.lineCap='round';for(const[l,c]of[[4.5,INK],[2.2,'#ffd23f']]){cx.lineWidth=l;cx.strokeStyle=c;cx.beginPath();cx.moveTo(p,q);cx.quadraticCurveTo(p+(e-p)*.55,q,e,k);cx.stroke()}cx.restore();
   for(const f of FILM_PLACES){if(f.box){drawInset(f,used);continue}const d=BY[f.at],[x,y]=S2(d.sx,d.sy-150),px=Math.max(vw>640?15:10.5,Math.min(26,(vw>640?40:62)*cam.s));cx.font=`900 ${px}px "Londrina Solid",Impact,sans-serif`;const m=cx.measureText(f.name).width+px*1.3,b=[x-m/2,y-px*.9,x+m/2,y+px*.9];
   cx.lineJoin='round';cx.lineWidth=3.5;cx.strokeStyle=INK;cx.fillStyle='#d92f2a';cx.beginPath();cx.moveTo(b[0],b[1]);cx.lineTo(b[2],b[1]);cx.lineTo(b[2],b[3]);cx.lineTo(x+9,b[3]);cx.lineTo(x,b[3]+15);cx.lineTo(x-9,b[3]);cx.lineTo(b[0],b[3]);cx.closePath();cx.stroke();cx.fill();cx.fillStyle='#fff';cx.fillText(f.name,x,y+1);used.push([b[0],b[1],b[2],b[3]+12]);labels.push({r:b,film:f.id})}}
 function draw(now){
@@ -87,7 +110,7 @@ function draw(now){
   for(const[x,y,rx,ry,p]of SHIPS){const a=t*.035+p,u=x+Math.cos(a)*rx,v=y+Math.sin(a)*ry;if(ownerAt(u,v)>=0)continue;cx.save();cx.translate(u,v);cx.scale(Math.sin(a)>0?-30:30,30);cx.lineWidth=.09;cx.strokeStyle=INK;cx.lineJoin='round';g=cx;F('#8a4a2f',[[-1,-.25],[1,-.25],[.65,.2],[-.7,.2]]);L([0,-.25],[0,-1.5]);F('#fff7e8',[[.06,-1.45],[.85,-.45],[.06,-.42]]);F('#d92f2a',[[-.06,-1.3],[-.65,-.45],[-.06,-.42]]);cx.restore()}
   cx.lineWidth=10;cx.strokeStyle=INK;cx.strokeRect(-60,-60,W+120,H+120);cx.lineWidth=26;cx.strokeStyle='#ffd23f';cx.strokeRect(-82,-82,W+164,H+164);cx.lineWidth=10;cx.strokeStyle=INK;cx.strokeRect(-104,-104,W+208,H+208);
   cx.save();cx.translate(4560,3010);cx.scale(150,150);g=cx;cx.lineWidth=.035;cx.strokeStyle=INK;O('#fff8e8',0,0,.86);O('#ffd23f',0,0,.7);star(0,0,.68,'#fff',4,.25);cx.save();cx.rotate(Math.PI/4);star(0,0,.45,'#168a96',4,.3);cx.restore();F('#d92f2a',[[-.13,0],[0,-.8],[.13,0]]);O(INK,0,0,.07);cx.restore();cx.font='900 46px "Londrina Solid",Impact,sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.lineJoin='round';cx.lineWidth=11;cx.strokeStyle=INK;cx.strokeText('N',4560,2862);cx.fillStyle='#fff';cx.fillText('N',4560,2862);
-  if(sel){cx.lineWidth=10/Math.max(cam.s,.3)*.55;cx.strokeStyle='#fff';cx.stroke(sel.path);cx.lineWidth*=.55;cx.strokeStyle='#d92f2a';cx.setLineDash([26,16]);cx.lineDashOffset=-t*26;cx.stroke(sel.path);cx.setLineDash([])}
+  if(sel){cx.save();cx.globalAlpha=.6;cx.lineWidth=6.5/Math.max(cam.s,.3)*.55;cx.strokeStyle='#fff';cx.stroke(sel.path);cx.lineWidth*=.55;cx.strokeStyle='#d92f2a';cx.setLineDash([26,16]);cx.lineDashOffset=-t*26;cx.stroke(sel.path);cx.restore()}
   if(lens==='art'&&cam.s<1.1){cx.globalAlpha=Math.min(.8,(1.1-cam.s)*1.4);for(const c of CLOUDS){const x=((c.x+t*c.v)%(W*1.3))-W*.15,s=c.s;if(ownerAt(x,c.y)>=0&&ownerAt(x+s,c.y)>=0)cx.globalAlpha=Math.min(.42,(1.1-cam.s));else cx.globalAlpha=Math.min(.85,(1.1-cam.s)*1.5);cx.fillStyle='#fff';cx.beginPath();for(const[a,b,r]of[[0,0,.5],[.5,-.18,.62],[1.05,0,.48],[.5,.12,.55]]){cx.moveTo(x+a*s+r*s*.6,c.y+b*s);cx.ellipse(x+a*s,c.y+b*s,r*s*.6,r*s*.36,0,0,7)}cx.fill()}cx.globalAlpha=1}
   cx.restore();drawLabels();drawBrick();drawMini();return miss;
 }
@@ -218,7 +241,7 @@ $('q').oninput=()=>{const q=fold($('q').value.trim()),h=$('hits');if(!q){h.hidde
 $('q').onkeydown=e=>{if(e.key==='Enter')$('hits').querySelector('[data-h]')?.click();if(e.key==='ArrowDown'){e.preventDefault();$('hits').querySelector('button')?.focus()}};
 $('hits').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const[v,a]=b.dataset.h.split(':');$('hits').hidden=true;$('q').value='';if(v==='place'){const p=PLACES.find(p=>p.id===a);go('domain',p.d.id,p)}else go(v,a)};
 function route(){const h=location.hash.slice(1);if(!h)return;if(BY[h])go('domain',h);else if(FP[h])go(filmOn?'film':'warn',h);else if(h.startsWith('film-')){const i=REELS.findIndex(s=>s.id===h.slice(5));if(i>=0)go('reel',i)}else if(h.startsWith('who-')&&(PP[h.slice(4)]||CP[h.slice(4)]))go('person',h.slice(4));else if(h.startsWith('story-')){const i=STORY.findIndex(s=>s.id===h.slice(6));if(i>=0)go('chapter',i)}else if(['start','story','people','places','films','who','about','contribute'].includes(h))go(h);else if(h==='dev')go('contribute')}
-size();setLens('art');for(let j=0;j<Math.ceil(H*.25/TS);j++)for(let i=0;i<Math.ceil(W*.25/TS);i++)tiles.set('0/'+i+'/'+j,makeTile(0,i,j));
+settle();clearing();size();setLens('art');for(let j=0;j<Math.ceil(H*.25/TS);j++)for(let i=0;i<Math.ceil(W*.25/TS);i++)tiles.set('0/'+i+'/'+j,makeTile(0,i,j));
 const LG=document.querySelector('.logo'),glow=()=>LG.classList.add('glow');LG.onanimationend=()=>LG.classList.remove('glow');$('home').addEventListener('click',glow);{const i=new Image();i.onload=()=>setTimeout(glow,500);i.src='img/logo.png?v=1'} // glow once on every visit, when the picture is ready
-addEventListener('resize',size);addEventListener('hashchange',route);{const redo=()=>{names.clear();dirty=true};document.fonts?.ready.then(redo);document.fonts?.addEventListener?.('loadingdone',redo)}setFilm(filmOn);route();let seen;try{seen=localStorage.getItem('atlas-seen');localStorage.setItem('atlas-seen','1')}catch{}if(!seen&&!location.hash.slice(1))go('start');requestAnimationFrame(loop);window.ATLAS_READY=true;
+addEventListener('resize',size);addEventListener('hashchange',route);{const redo=()=>{names.clear();widths.clear();settle();dirty=true};document.fonts?.ready.then(redo);document.fonts?.addEventListener?.('loadingdone',redo)}setFilm(filmOn);route();let seen;try{seen=localStorage.getItem('atlas-seen');localStorage.setItem('atlas-seen','1')}catch{}if(!seen&&!location.hash.slice(1))go('start');requestAnimationFrame(loop);window.ATLAS_READY=true;
 }
