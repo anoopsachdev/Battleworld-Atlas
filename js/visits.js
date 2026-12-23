@@ -1,6 +1,6 @@
 // Anonymous visit counts (Umami). No cookies, no names. It starts after the map is ready, and only on the live site.
-// Paste the website ID from Umami between the quotes. While it is empty, nothing loads and nothing is sent.
-const VISITS_ID='';
+// This ID only says which site is counted. It isn't a password. Empty it to switch counting off.
+const VISITS_ID='8585dec7-39de-44cd-b083-35d4140209cf';
 if(VISITS_ID&&location.hostname==='battleworld-map.vercel.app')(()=>{
 const queue=[],once=new Set(),$=i=>document.getElementById(i);
 const note=(name,data,key=name)=>{if(once.has(key))return;once.add(key);window.umami?umami.track(name,data):queue.push([name,data])};
