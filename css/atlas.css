@@ -63,4 +63,4 @@ h1{position:relative;padding-left:56px}.logo{position:absolute;left:0;top:50%;wi
 @keyframes glow{to{background-position:112.5% 0}}.logo.glow{animation:glow 1.62s steps(9)}@media(hover:hover){#home:hover .logo,#home:focus-visible .logo{animation:glow 1.62s steps(9) infinite}}
 @media(max-width:640px){h1{padding-left:42px}.logo{width:36px;height:36px;margin-top:-18px}}@media(prefers-reduced-motion:reduce){#home .logo{animation:none!important}}
 #back{position:absolute;left:8px;top:8px;height:44px;padding:0 13px;border:3px solid var(--ink);background:#fff;font-weight:600;z-index:2}#back:hover{background:#ffeeb0}#back:not([hidden])+#body>h2:first-child{margin-top:62px}
-.made{font-size:13px;color:#77707d}.made a{color:inherit;text-decoration:none}.made a:hover,.made a:focus-visible{color:var(--ink);text-decoration:underline}
+#body>.made{margin-top:2px;margin-bottom:14px;font-size:13px;color:#77707d}.made a{color:inherit;text-decoration:none}.made a:hover,.made a:focus-visible{color:var(--ink);text-decoration:underline}
