@@ -41,10 +41,9 @@ body.far #mini{visibility:hidden}body.far #zoom{bottom:16px}
 /* the switch at the end of the button: the knob moves across when notes are on */
 #film span{position:relative;width:46px;height:22px;padding-left:20px;border:2px solid var(--ink);border-radius:11px;background:#ddd8e0;font-size:12.5px;line-height:18px;text-align:left}#film span::before{content:'';position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:var(--ink)}#film.on span{padding-left:7px;background:var(--sun);color:var(--ink)}#film.on span::before{left:26px}
 #key small{align-self:center;font-size:11.5px;color:#77707d}
-/* two versions of one place */
-.tabs{display:flex;margin-top:14px}.tabs button{flex:1;min-height:52px;padding:5px 11px 7px;border:3px solid var(--ink);background:#fff;font:900 19px/1.1 "Londrina Solid",Impact,sans-serif;text-align:left}.tabs button+button{margin-left:-3px}.tabs small{display:flex;align-items:center;gap:4px;font:600 13px/1.4 Barlow,sans-serif}.tabs .star{width:13px;height:13px}
-.tabs button:hover{background:#ffeeb0}.tabs .mcu{background:var(--red);color:#fff}.tabs .mcu:hover{background:#b9241f}.tabs .mcu .star{background:#fff}.tabs button:not([aria-current]){box-shadow:0 4px 0 var(--ink)}.tabs button:not([aria-current]) small::after{content:'See it ›';margin-left:auto}
-.tabs:has(:nth-child(3)) button{padding:5px 6px 7px;font-size:16px}.tabs:has(:nth-child(3)) small::after{content:'›'!important}.tabs [aria-current],.tabs [aria-current]:hover{background:var(--ink);color:#fff;cursor:default}.film .chip::after{content:' ›';font-weight:700}
+/* the film's place, inside the comics card */
+.place{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;padding:0 12px 0 0;border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);background:var(--red);color:#fff;text-align:left}.place:hover{background:#b9241f}.place canvas{flex:none;width:84px;height:64px;border-right:3px solid var(--ink)}.place span{flex:1}.place small{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:600;line-height:1.3}.place b{display:block;font:900 21px/1.1 "Londrina Solid",Impact,sans-serif}.place em{font-style:normal;font-size:14px;font-weight:600;white-space:nowrap}.place .star{width:12px;height:12px;background:#fff}
+.film .chip::after{content:' ›';font-weight:700}
 #body>*:not(canvas){margin-left:20px;margin-right:20px}
 h2{font:900 34px/1.05 "Londrina Solid",Impact,sans-serif;margin:16px 0 6px}#body>h2:first-child{padding-right:52px}
 h3{font:900 22px/1.1 "Londrina Solid",Impact,sans-serif;margin:22px 0 6px}p{margin:8px 0}
