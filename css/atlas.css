@@ -97,8 +97,6 @@ h1{position:relative;padding-left:56px}.logo{position:absolute;left:0;top:50%;wi
 @media(min-width:641px) and (max-width:1020px){#key{order:-2}#tools::before{margin-top:-8px}}
 @media(min-width:641px) and (max-width:919px){#key{--rows:3}}
 @media(min-width:641px) and (max-width:767px){#key{--rows:4}#mini{width:120px;height:82px}#zoom{bottom:110px}#lens button{padding:0 8px;font-size:14px}#film{padding:0 7px 0 10px;font-size:18px}}
-/* Start here: a quiet line for people new to the map */
-#body>.new{margin-top:12px;font-size:15px}.new button{position:relative;padding:0;border:0;background:none;color:#8f1a16;font:inherit;font-weight:600;text-decoration:underline}.new button::after{content:'';position:absolute;inset:-11px -8px}.new button:hover{color:var(--ink)}
 /* Ask a Thor: small above the zoom buttons, smaller still (no name) once you zoom in, and bigger with a speech bubble when called. He only moves when you point at him or call him */
 #zoom .help{position:absolute;left:50%;bottom:calc(100% + 4px);width:60px;height:auto;margin:0 0 0 -30px;padding:10px 0 5px;border:0;background:none;line-height:0}.help svg{width:46px;height:46px;overflow:visible;filter:drop-shadow(0 2px 0 rgba(27,20,32,.4));transition:width .2s cubic-bezier(.3,1.4,.5,1),height .2s cubic-bezier(.3,1.4,.5,1)}
 .help span{position:relative;display:block;margin-top:-2px;font:900 13px/1 "Londrina Solid",Impact,sans-serif;color:#fff;-webkit-text-stroke:3.5px var(--ink);paint-order:stroke fill;white-space:nowrap}#zoom.here .help{visibility:hidden}
