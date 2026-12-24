@@ -65,10 +65,12 @@ h1{position:relative;padding-left:56px}.logo{position:absolute;left:0;top:50%;wi
 #back{position:absolute;left:8px;top:8px;height:44px;padding:0 13px;border:3px solid var(--ink);background:#fff;font-weight:600;z-index:2}#back:hover{background:#ffeeb0}#back:not([hidden])+#body>h2:first-child{margin-top:62px}
 #body>.made{margin-top:2px;margin-bottom:14px;font-size:13px;color:#77707d}.made a{color:inherit;text-decoration:none}.made a:hover,.made a:focus-visible{color:var(--ink);text-decoration:underline}
 
-/* one-time guide: a small bubble that moves from button to button. It waits for open cards, search results and the feedback box to close */
+/* one-time guide: a small bubble that moves from button to button. It waits for open cards, search results and the feedback box to close.
+   With .ask it's the spoiler question from the MCU notes button: it opens at once, and an open card doesn't hide it */
 #hint{position:fixed;left:0;top:0;width:236px;padding:10px 12px 11px;background:#fff;border:2px solid var(--ink);font-size:14px;line-height:1.4;z-index:2;animation:hint .25s 1s both;transition:left .3s,top .3s}
 #hint::after{content:'';position:absolute;left:var(--a);bottom:-9px;width:14px;height:14px;background:#fff;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(45deg)}#hint.up::after{bottom:auto;top:-9px;border-width:2px 0 0 2px}
 #hint b{font-size:15px;font-weight:700}#hint p{margin:1px 0 8px}#hint div{display:flex;align-items:center}#hint button{height:36px;padding:0 13px;border:2px solid var(--ink);background:var(--sun);font-weight:600}#hint button+button{margin-left:4px;border-color:transparent;background:none;font-weight:500}#hint button+button:hover{text-decoration:underline}#hint small{margin-left:auto;font-size:12.5px;color:#655d6b}
 .here:is(button,input),.here button:not(.on){background:#ffeeb0!important}
-#panel:not([hidden])~#hint,header:has(#hits:not([hidden]),#tip:not([hidden]))~#hint{display:none}@keyframes hint{from{opacity:0;visibility:hidden}to{opacity:1;visibility:visible}}
+#hint.ask{animation-delay:0s;transition:none;z-index:4;outline:0}
+#panel:not([hidden])~#hint:not(.ask),header:has(#hits:not([hidden]),#tip:not([hidden]))~#hint{display:none}@keyframes hint{from{opacity:0;visibility:hidden}to{opacity:1;visibility:visible}}
 @media(max-width:640px){#hint button{height:40px}}@media(prefers-reduced-motion:reduce){#hint{transition:none}}
