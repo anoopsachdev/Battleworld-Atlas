@@ -42,7 +42,7 @@ parker:['home','#4a5fa8','#ffcf6a','checks','One lit window, and three pairs of 
 regent:['magnet','#7a4a9a','#ffd84a','rays','A magnet pulling in every light nearby.'],
 osborn:['padlock','#4f7a4a','#d8a0d8','checks','A filing cabinet with one drawer locked.'],
 gwen:['drum','#f0f0f6','#e84a8a','dots','A drum kit in a city that doesn’t recognize the song.'],
-magneto:['familytree','#a82f4a','#e8d8f0','diamonds','A family tree with a crown at the top and arguments below.'],
+magneto:['familytree','#d8a83c','#5a3a8c','diamonds','A family tree with a crown at the top and arguments below.'],
 kelly:['podium','#5a5f7a','#e8a04a','stripes','Too many microphones and a very tall fence.'],
 kate:['doorway','#6a4f8a','#f8d060','bricks','A way through where the wall looks solid.'],
 stark:['gears','#a83a2f','#f0c445','grid','A machine that keeps running after its purpose is lost.'],
@@ -56,7 +56,7 @@ kaufmann:['biplane','#4f8a4a','#ffd08a','waves','A small plane making a large mi
 ultron:['circuit','#5f6a74','#ff4a3a','grid','A circuit with no way out and nobody inside.'],
 khonshu:['moonpyramid','#26305a','#f0e6c0','stars','A full moon with a pyramid built up to meet it.'],
 starlord:['microphone','#27507a','#ffb03a','stars','A bow tie and a microphone. Nobody suspects the singer.'],
-wanda:['thread','#8f2440','#f4ecdc','diamonds','A red thread that could unravel the whole kingdom, if it were pulled.'],
+wanda:['thread','#2f2536','#ff6a72','diamonds','A red thread that could unravel the whole kingdom, if it were pulled.'],
 shiklah:['scepter','#3a5a48','#c77bd0','dots','Gold on her brow, and her late husband’s ghost over her shoulder.'],
 nomad:['elevator','#4a5230','#ffd84a','chevrons','An elevator that opens on the wrong world.']
 };
