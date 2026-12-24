@@ -294,7 +294,7 @@ $('film').onclick=()=>{if(!filmOn)return asking&&!pending?unask():ask(pending,tr
   hist=hist.filter(h=>!filmOnly(h.v[0],h.v[1])&&h.v+''!==view+'');$('back').hidden=!hist.length}; // Back never leads to a card that's now hidden
 // The Thor on guard above the zoom buttons: a tour, who made this, and feedback
 const HB=document.querySelector('.help'),tip=on=>{$('tip').hidden=!on;HB.setAttribute('aria-expanded',on)};
-HB.onclick=()=>tip($('tip').hidden);$('tip').onclick=e=>{const b=e.target.closest('button,a');if(!b)return;tip(false);if(b.dataset.ask)go(b.dataset.ask)};$('tip').querySelector('[data-repo]').href=REPO;$('tip').querySelector('[data-form]').href=FORM;
+HB.onclick=()=>tip($('tip').hidden);$('tip').onclick=e=>{const b=e.target.closest('button,a');if(!b)return;tip(false);if(b.dataset.ask)go(b.dataset.ask)};$('tip').querySelector('[data-form]').href=FORM;
 addEventListener('pointerdown',e=>{if(!e.target.closest('#tip,.help'))tip(false)},true);
 function go(v,a,b,back){if(v==='contribute')return tip(true);if(v==='guide'){shut();asking=asked=false;return guide(0)}
   if(!filmOn&&filmOnly(v,a))return ask([v,a]);if(asking)unask();
