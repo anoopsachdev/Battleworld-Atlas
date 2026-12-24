@@ -27,13 +27,13 @@ Then zoom in slowly. The big names plant their banners first, everyone else foll
 - **The whole story in ten short chapters**
 - **A banner for every character,** with a line explaining its symbols
 - **Four ways to see the map:** the artwork, whose stories happen where, who rules each land, and how dangerous it is
-- **MCU notes, off by default:** *Doomsday* in nine scenes matched to the comics, 51 film characters placed on the map, and who is confirmed or only reported for *Avengers: Secret Wars*
+- **MCU notes, off by default:** *Doomsday* in nine scenes matched to the comics, 52 film characters placed on the map, and who is confirmed or only reported for *Avengers: Secret Wars*
 
 [![The whole planet, from Weirdworld in the north to the forbidden lands south of the Shield](docs/planet.jpg)](https://battleworld-map.vercel.app/)
 
 ## Is it accurate?
 
-Domain names, rulers and stories were checked against published guides and issue summaries. Film characters are labelled by how solid the evidence for their return is, and guesses are marked as guesses. MCU notes were last checked on December 23, 2026.
+Domain names, rulers and stories were checked against published guides and issue summaries. Film characters are labelled by how solid the evidence for their return is, and guesses are marked as guesses. MCU notes were last checked on December 24, 2026.
 
 The layout, borders, scenery and danger ratings are mine, not an official Marvel map. Think a domain is in the wrong spot, or a danger rating is an insult? Good. [Tell me](https://github.com/anoopsachdev/Battleworld-Atlas/issues/new).
 
@@ -101,5 +101,15 @@ node tools/check.mjs
 - [9to5Marvel: what is known about the plot](https://www.9to5marvel.com/avengers-secret-wars-plot/)
 - [LA Times: the credits scene](https://www.latimes.com/entertainment-arts/movies/story/2026-12-17/avengers-doomsday-post-credits-secret-wars-battleworld-explained)
 - [ComingSoon: Jeff’s account](https://www.comingsoon.net/movies/news/2250458-avengers-secret-wars-battleworld-hints-unexpected-marvel-character)
+- [Murphy’s Multiverse: four Battleworld places](https://www.murphysmultiverse.com/doomsday-battleworld-secret-wars/)
+- [Screen Rant: who is on Battleworld, and who is missing](https://screenrant.com/avengers-secret-wars-marvel-characters-actors-confirmed/)
+- [Screen Rant: the three witches](https://screenrant.com/avengers-doomsday-three-latverian-witches-actors-confirmed/)
+- [Wikipedia: Marvel 1602](https://en.wikipedia.org/wiki/Marvel_1602)
+- [Marvel Database: Technopolis](https://marvel.fandom.com/wiki/Technopolis)
+- [USA Today: the scene with Strange and Wong](https://www.usatoday.com/story/entertainment/movies/2026/12/04/spider-man-brand-new-day-re-release-credits-scene/93057481007)
+- [TheWrap: new scenes in Endgame Encore](https://www.thewrap.com/creative-content/movies/whats-in-avengers-endgame-encore-new-footage-doomsday/)
+- [Euro Weekly News: filming in Almería](https://euroweeklynews.com/2026/12/15/avengers-blockbuster-brings-hollywood-stars-to-almeria/)
+- [Marvel: America Chavez in the comics](https://www.marvel.com/characters/miss-america-america-chavez/in-comics)
+- [Wikipedia: A-Force](https://en.wikipedia.org/wiki/A-Force)
 
 </details>
