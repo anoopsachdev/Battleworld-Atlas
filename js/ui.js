@@ -119,8 +119,11 @@ function drawMark(d,l,n,used,hit){const s=cam.s,px=Math.max(11,Math.min(21,36*s)
 function drawLit(){const s=cam.s,k=closer(s),w=mix(1.2,2.4,part(s,.1,.5));if(!k)return;cx.lineJoin='round';cx.lineCap='butt';cx.strokeStyle='#d92f2a';cx.globalAlpha=k*.9;
   for(const[d,[f]]of LIT){const[a,b]=S2(d.bb[0],d.bb[1]),[c,e]=S2(d.bb[2],d.bb[3]);if(a>vw+20||b>vh+20||c<-20||e<-20)continue;cx.lineWidth=w/s;if(f.guess)cx.setLineDash([7/s,5/s]);cx.stroke(d.path);cx.setLineDash([])}cx.globalAlpha=1}
 // Groups of people wait in the sea, everyone's flag in view. hd and room = space kept for the box's name and for the names under the flags. The box's name sits on top of the box when the map is small
-const BOXES=FILM_PLACES.filter(f=>f.box),cells=(f,hd=46,room=26)=>{const[x,y,w,h,n]=f.box,rows=Math.ceil(f.who.length/n),cw=(w-16)/n,ch=(h-hd-12)/rows,bh=Math.min(ch-room,(cw-10)/.75);return f.who.map((id,i)=>{const j=Math.floor(i/n),k=j===rows-1?f.who.length-j*n:n;return{id,x:x+w/2+(i%n-(k-1)/2)*cw,y:y+hd+6+j*ch,w:bh*.75,h:bh}})};
-BOXES.forEach(f=>f.cells=cells(f));
+const BOXES=FILM_PLACES.filter(f=>f.box),cells=(f,hd=46,room=26)=>{const[x,y,w,h,n]=f.box,rows=Math.ceil(f.who.length/n),[side,foot]=f.id==='f-fallen'?[40,26]:[16,18],cw=(w-side)/n,ch=(h-hd-foot)/rows,bh=Math.min(ch-room,(cw-10)/.75);return f.who.map((id,i)=>{const j=Math.floor(i/n),k=j===rows-1?f.who.length-j*n:n;return{id,x:x+w/2+(i%n-(k-1)/2)*cw,y:y+hd+6+j*ch,w:bh*.75,h:bh,cw,ch}})};
+// How close the names under those flags appear, and each flag starts to answer on its own: a little before the small places, but never in the full view of a big screen. Long names take two lines, so they fit this early
+const groupAt=()=>Math.max(.42,fit()*1.5),groupP=s=>Math.max(12,14*s);
+const over=f=>hot===f.id||!!hot?.startsWith('who:'+f.id),tagLines=id=>{const t=face(id).name.replace(/ \(.*|,.*/,'');if(t.length<12||!t.includes(' '))return[t];const c=[...t].map((v,i)=>v===' '?i:-1).filter(i=>i>0).sort((a,b)=>Math.abs(a-t.length/2)-Math.abs(b-t.length/2))[0];return[t.slice(0,c),t.slice(c+1)]};
+BOXES.forEach(f=>{f.cells=cells(f);f.tags=f.who.map(tagLines)});
 // Each group sits on its own ground, drawn in map units, and answers the mouse in its own way. o = how far the hover is in, r = runs once from 0 to 1 when the mouse arrives
 const tint=(a,b,k)=>`rgb(${a.map((v,i)=>mix(v,b[i],k)|0)})`;let march=0,marched=0;
 const crack=[[.7,0],[.635,.11],[.66,.15],[.556,.25],[.556,.84],[.535,.9],[.56,1]],ring=(fill,line,w)=>{cx.fillStyle=fill;cx.fill();cx.lineWidth=Math.max(w,w*.35/cam.s);cx.strokeStyle=line;cx.stroke()};
@@ -138,9 +141,10 @@ const GROUND={
   const now=performance.now();if(!still.matches)march+=o*Math.min(60,now-marched)*Math.max(.045,.012/cam.s);marched=now;
   cx.beginPath();cx.roundRect(0,0,w,h,16);cx.fillStyle=`rgba(255,255,255,${mix(.12,.22,o)})`;cx.fill();const e=Math.max(1,.45/cam.s);cx.lineDashOffset=-march;cx.setLineDash([Math.max(20,3.5/cam.s),Math.max(13,2.6/cam.s)]);cx.lineWidth=9*e;cx.strokeStyle=INK;cx.stroke();cx.lineWidth=4.5*e;cx.strokeStyle='#fff3c4';cx.stroke();cx.setLineDash([]);cx.lineDashOffset=0}};
 function drawGroup(f,used){const s=cam.s,[x,y,w,h]=f.box,[X,Y]=S2(0,0),px=Math.max(12,Math.min(38,34*s)),n=pillW(f.name,px),l=Math.max(X+4,Math.min(X+W*s-n-4,X+(x+w/2)*s-n/2)),b=[X+x*s,Y+y*s,X+(x+w)*s,Y+(y+h)*s],k=part(s,.1,.19),low=b[1]+Math.max(26*s,px*.75),v=Math.max(mix(b[1]-px*.3,low,k),Math.min(low,top()+px*.7));if(Math.min(b[0],l)>vw||Math.max(b[2],l+n)<0||b[1]>vh||b[3]<0)return;
-  const all=cells(f,Math.max(46*k,(v+px*.98+2-b[1])/s),mix(12,26,part(s,.2,.45))),ground=GROUND[f.id],over=hot===f.id||!!hot?.startsWith('who:'+f.id),o=tween('in:'+f.id,over?1:0,420),wave=tween('wave:'+f.id,over?1:0,over?900:1);cx.save();cx.translate(b[0],b[1]);cx.scale(s,s);cx.lineJoin='round';ground(w,h,f,all,o,wave);cx.restore();
+  const all=cells(f,Math.max(46*k,(v+px*.98+2-b[1])/s),mix(12,(groupP(s)*2.1+2)/s+(f.id==='f-vault'?13:3),part(s,.24,groupAt()))),ground=GROUND[f.id],on=over(f)?1:0,o=tween('in:'+f.id,on,420),wave=tween('wave:'+f.id,on,on?900:1),near=s>=groupAt(),shown=tween('names:'+f.id,near?1:0,220),tp=groupP(s);cx.save();cx.translate(b[0],b[1]);cx.scale(s,s);cx.lineJoin='round';ground(w,h,f,all,o,wave);cx.restore();
   used.push(b,[l,v-px*.7,l+n,v+px*.7]);labels.push({r:b,film:f.id},{r:[l,v-px*.7,l+n,v+px*.7],film:f.id});
-  for(const q of all){const[u,v]=S2(q.x,q.y),m=q.w*s,n=q.h*s;const lift=warm('who:'+f.id+q.id),rise=lift*Math.min(n*.04,4*s);cx.drawImage(thumb(q.id),u-m/2,v-rise,m,n);if(f.id==='f-vault'){cx.fillStyle=`rgba(80,224,140,${mix(.15,.02,o)})`;cx.beginPath();cx.roundRect(u-m/2-8*s,v-7*s,m+16*s,n+13*s,26*s);cx.fill()}if(s>.45){labels.push({r:[u-m/2,v,u+m/2,v+n+20*s],who:q.id,box:f.id});const px=15*s;if(px>8.5)text(face(q.id).name.replace(/ \(.*|,.*/,''),u,v+n+12*s,px,lift?'#ffeeb0':'#fff',400)}}
+  for(const[i,q]of all.entries()){const[u,v]=S2(q.x,q.y),m=q.w*s,n=q.h*s;const lift=warm('who:'+f.id+q.id),rise=lift*Math.min(n*.04,4*s);cx.drawImage(thumb(q.id),u-m/2,v-rise,m,n);if(f.id==='f-vault'){cx.fillStyle=`rgba(80,224,140,${mix(.15,.02,o)})`;cx.beginPath();cx.roundRect(u-m/2-8*s,v-7*s,m+16*s,n+13*s,26*s);cx.fill()}
+    if(near)labels.push({r:[u-q.cw*s/2,v-3*s,u+q.cw*s/2,v+(q.ch-3)*s],who:q.id,box:f.id});if(shown){cx.globalAlpha=shown;f.tags[i].forEach((t,j)=>text(t,u,v+n+2+tp*(.62+j*.95),tp,lift?'#ffeeb0':'#fff',400));cx.globalAlpha=1}}
   pill([l,v-px*.7,l+n,v+px*.7],px,f.name,'',f.id,1,wave)}
 function draw(now){
   cx.setTransform(dpr,0,0,dpr,0,0);cx.fillStyle=SEA;cx.fillRect(0,0,vw,vh);
@@ -162,7 +166,7 @@ function draw(now){
 let mb=null;
 function drawMini(){const far=cam.s<fit()*1.25;if(document.body.classList.contains('far')!==far){document.body.classList.toggle('far',far);point()}if(far)return;if(!mb){mb=document.createElement('canvas');mb.width=292;mb.height=200;const x=mb.getContext('2d'),s=292/W;x.scale(s,200/H);x.fillStyle=SEA;x.fillRect(0,0,W,H);for(const d of DOMAINS){x.fillStyle=d.c;x.fill(d.path);x.lineWidth=14;x.strokeStyle=INK;x.stroke(d.path)}}
   mx.drawImage(mb,0,0);const[a,b]=W2(0,0),[c,d]=W2(vw,vh),k=292/W,l=200/H;mx.lineWidth=4;mx.strokeStyle=INK;mx.strokeRect(a*k,b*l,(c-a)*k,(d-b)*l);mx.lineWidth=2;mx.strokeStyle='#ffd23f';mx.strokeRect(a*k,b*l,(c-a)*k,(d-b)*l)}
-let last=0;
+let last=0,mouse=null;
 // Zooming glides: input moves the goal, and each frame closes part of the gap, keeping the point under the cursor still
 let aim=null,prev=0;
 const limit=s=>Math.max(fit()*.8,Math.min(4.5,s));
@@ -171,7 +175,9 @@ function ease(dt){const l=Math.log(aim.s/cam.s),{x,y,s,soft}=aim;if(Math.abs(l)<
 function place(x,y,s){const[a,b]=W2(x,y);cam.s=s;clamp();cam.x=a-(x-vw/2)/cam.s;cam.y=b-(y-vh/2)/cam.s;clamp();dirty=true}
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(50,now-prev);prev=now;if(aim&&!fly)ease(dt);if(fly){const k=Math.min(1,(now-fly.t)/(fly.ms||900)),e=k*k*(3-2*k),{a,b}=fly;cam.s=a.s*Math.pow(b.s/a.s,e);const m=Math.abs(b.s/a.s-1)<.05?e:(1/cam.s-1/a.s)/(1/b.s-1/a.s);cam.x=a.x+(b.x-a.x)*m;cam.y=a.y+(b.y-a.y)*m;if(k===1)fly=null;aim=null;clamp();dirty=true}
   if(!dirty&&!aim&&!fly&&!ptr.size)prepare();
-  if(!dirty&&(still.matches||now-last<45))return;last=now;dirty=draw(now)}
+  if(!dirty&&(still.matches||now-last<45))return;last=now;dirty=draw(now);
+  // In the boxes, zooming changes what is under a mouse that isn't moving
+  if(mouse&&BOXES.some(over))hover(pick(...mouse))}
 
 // ---- pointer, wheel, keys
 const ptr=new Map();let moved=0,pinch=0;
@@ -182,12 +188,12 @@ const pick=(x,y)=>{for(let i=labels.length-1;i>=0;i--){const l=labels[i];if(x>l.
   const[u,v]=W2(x,y);if(Math.abs(v-wallY(u)+10)<50&&u>WALL[0][0]&&u<WALL.at(-1)[0])return{d:BY.shield};const o=ownerAt(u,v);return o>=0?{d:DOMAINS[o]}:null};
 function zoomAt(x,y,f){place(x,y,cam.s*f);fly=aim=null}
 cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);if(ptr.size===1)moved=0;pinch=0;fly=aim=null;$('hits').hidden=true};
-cv.onpointermove=e=>{const p=ptr.get(e.pointerId);if(!p){const l=pick(e.clientX,e.clientY);cv.classList.toggle('hot',!!l);hover(e.pointerType==='touch'?null:l);return}const dx=e.clientX-p[0],dy=e.clientY-p[1];p[0]=e.clientX;p[1]=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
+cv.onpointermove=e=>{const p=ptr.get(e.pointerId);if(!p){const l=pick(e.clientX,e.clientY);cv.classList.toggle('hot',!!l);mouse=e.pointerType==='touch'?null:[e.clientX,e.clientY];hover(mouse&&l);return}const dx=e.clientX-p[0],dy=e.clientY-p[1];p[0]=e.clientX;p[1]=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
   if(ptr.size===2){const[a,b]=[...ptr.values()],D=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoomAt((a[0]+b[0])/2,(a[1]+b[1])/2,D/pinch);pinch=D}else{cam.x-=dx/cam.s;cam.y-=dy/cam.s;clamp();cv.classList.add('drag')}dirty=true};
 // A card can open right under the finger. Ignore the click that follows the same tap, so it can't press something on the card
 let tapped=-1e9;addEventListener('click',e=>{if(e.target!==cv&&e.timeStamp-tapped<350){e.stopPropagation();e.preventDefault()}tapped=-1e9},true);
 cv.onpointerup=cv.onpointercancel=e=>{const n=ptr.size;ptr.delete(e.pointerId);pinch=0;cv.classList.remove('drag');if(n===1&&moved<7&&e.type==='pointerup'){const h=pick(e.clientX,e.clientY);if(h&&e.pointerType==='touch')tapped=e.timeStamp;if(h)h.v?go(h.v):h.film?go('film',h.film):h.who?go('person',h.who):go('domain',h.d.id,h.p)}};
-cv.onpointerleave=()=>hover(null);
+cv.onpointerleave=()=>{mouse=null;hover(null)};
 cv.addEventListener('wheel',e=>{e.preventDefault();const d=Math.max(-240,Math.min(240,e.deltaY*[1,33,400][e.deltaMode]));zoomTo(e.clientX,e.clientY,Math.exp(-d*(e.ctrlKey?.01:.0016)),Math.abs(d)<50?60:105)},{passive:false});
 cv.onkeydown=e=>{const s=90/cam.s,m={ArrowLeft:[-s,0],ArrowRight:[s,0],ArrowUp:[0,-s],ArrowDown:[0,s]}[e.key];if(m){cam.x+=m[0];cam.y+=m[1];clamp();fly=aim=null;dirty=true;e.preventDefault()}else if(e.key==='+'||e.key==='=')glide(1.3);else if(e.key==='-')glide(1/1.3)};
 addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('tip').hidden){tip(false);HB.focus()}else if(!$('hits').hidden)$('hits').hidden=true;else if(asking)unask();else if($('panel').hidden&&!$('hint').hidden)hinted();else shut()}else if(e.key==='/'&&e.target.tagName!=='INPUT'){e.preventDefault();$('q').focus()}});
