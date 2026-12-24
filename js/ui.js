@@ -53,14 +53,13 @@ function text(s,x,y,px,fill='#fff',w=900,film){const n=Math.ceil(Math.log(px*dpr
 // Name widths, measured once and scaled
 const widths=new Map(),wide=(t,w)=>{let v=widths.get(w+t);if(!v){cx.font=`${w} 100px "Londrina Solid",Impact,sans-serif`;v=cx.measureText(t).width/100;widths.set(w+t,v)}return v};
 // A land's name, on two lines if it's long, moved up or down if something is in the way
-function landName(d,s,x,y,hit,name=d.name){const film=name!==d.name,px=Math.max(13,Math.min(38,54*s+(d.id==='doomstadt'?4:0)));let ls=[name],m=wide(name,900);
-  if(m>5.6&&name.includes(' ')&&!d.wall){const q=name.split(' ');let best=1e9;for(let i=1;i<q.length;i++){const a=q.slice(0,i).join(' '),b=q.slice(i).join(' '),v=Math.max(wide(a,900),wide(b,900));if(v<best){best=v;ls=[a,b]}}m=best}
-  const t=px*(film?.45:.5)*ls.length;for(const o of[0,-px*1.3,px*1.2,-px*2.6]){const r=[x-m*px/2-4,y+o-t,x+m*px/2+4,y+o+t];if(!hit(r))return{r,px,ls,o}}}
+function landName(d,s,x,y,hit){const px=Math.max(13,Math.min(38,54*s+(d.id==='doomstadt'?4:0)));let ls=[d.name],m=wide(d.name,900);
+  if(m>5.6&&d.name.includes(' ')&&!d.wall){const q=d.name.split(' ');let best=1e9;for(let i=1;i<q.length;i++){const a=q.slice(0,i).join(' '),b=q.slice(i).join(' '),v=Math.max(wide(a,900),wide(b,900));if(v<best){best=v;ls=[a,b]}}m=best}
+  for(const o of[0,-px*1.3,px*1.2,-px*2.6]){const r=[x-m*px/2-4,y+o-px*.5*ls.length,x+m*px/2+4,y+o+px*.5*ls.length];if(!hit(r))return{r,px,ls,o}}}
 const landAt=d=>d.wall?[2420,2508]:[d.sx,d.sy+86],crosses=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
 const LANDS=[...DOMAINS].sort((a,b)=>(b.id==='doomstadt')-(a.id==='doomstadt')||(b.wall||0)-(a.wall||0)||b.bb[2]-b.bb[0]-(a.bb[2]-a.bb[0]));
-// With MCU notes on, a land the film uses goes by its film name. Those find room first, the ones the film places by name before the guesses
+// Lands the film uses. A land can hold more than one of its places
 const LIT=new Map();for(const f of FILM_PLACES)if(f.at)LIT.set(BY[f.at],[...LIT.get(BY[f.at])||[],f]);
-const lit=d=>filmOn&&LIT.get(d),filmName=l=>l[0].name+(l[0].guess?'?':'')+(l[1]?' +'+(l.length-1):''),LITFIRST=[...LANDS].sort((a,b)=>{const v=d=>LIT.has(d)?LIT.get(d)[0].guess?1:2:0;return v(b)-v(a)});
 // A banner with its name under it, and a place's dot with its name
 const flagH=s=>Math.max(36,Math.min(150,76*s)),tagP=s=>Math.max(12,Math.min(22,13*s)),dotR=s=>Math.min(11,5+s*4),dotP=s=>Math.min(21,12+s*6);
 const flagOnly=(q,s,x,y)=>{const h=flagH(s),w=h*.375;return[x-w,y-h,x+w,y+4]};
@@ -81,12 +80,12 @@ function clearing(){for(const[grid,tall]of[[MIDS,1],[TINIES,0]])for(const[k,l]of
 // How close the reader is, counted from the whole-planet view, so big screens also start with a clean overview
 const near1=s=>s*Math.min(1,.205/fit());
 function drawLabels(){
-  labels=[];const used=[];cx.textAlign='center';cx.textBaseline='middle';if(filmOn)for(const f of BOXES)drawGroup(f,used);const s=cam.s,hit=r=>used.some(u=>crosses(r,u)),all=filmOn?LITFIRST:LANDS,quiet=filmOn&&lens==='art'?1-.28*veiled(s):1;
-  for(const d of sel?[sel,...all.filter(d=>d!==sel)]:all){const[x,y]=S2(...landAt(d));if(x<-200||x>vw+200||y<-160||y>vh+160)continue;const l=lit(d),n=landName(d,s,x,y,hit,l?filmName(l):d.name);if(!n)continue;
-    used.push(n.r);cx.globalAlpha=l||d===sel?1:quiet;n.ls.forEach((q,i)=>text(q,x,y+n.o+(i-(n.ls.length-1)/2)*n.px*.95,n.px,d===sel?'#ffd23f':'#fff',900,l));cx.globalAlpha=1;
-    // Closer in, its comics name shows underneath
-    const k=l?part(s,.26,.32):0;if(k){const px=Math.max(12,n.px*.52),v=n.r[3]+px*.5,w=wide(d.name,400)*px/2+3,r=[x-w,v-px*.4,x+w,v+px*.6];cx.globalAlpha=k;text(d.name,x,v,px,'#fff',400);cx.globalAlpha=1;used.push(r);labels.push({r,d})}
-    labels.push(l&&!l[1]?{r:n.r,film:l[0].id}:{r:n.r,d})}
+  labels=[];const used=[],spots=new Map();cx.textAlign='center';cx.textBaseline='middle';if(filmOn)for(const f of BOXES)drawGroup(f,used);const s=cam.s,hit=r=>used.some(u=>crosses(r,u));
+  const land=d=>{const[x,y]=S2(...landAt(d));if(x<-200||x>vw+200||y<-160||y>vh+160)return;const n=landName(d,s,x,y,hit);spots.set(d,n?n.r:[x,y,x,y]);if(!n)return;
+    used.push(n.r);n.ls.forEach((l,i)=>text(l,x,y+n.o+(i-(n.ls.length-1)/2)*n.px*.95,n.px,d===sel?'#ffd23f':'#fff'));labels.push({r:n.r,d})};
+  // Once the film's names open, their lands go first, so nearby names make room instead of hiding them
+  const all=sel?[sel,...LANDS.filter(d=>d!==sel)]:LANDS,first=filmOn&&closer(s)?all.filter(d=>LIT.has(d)):all;first.forEach(land);
+  if(filmOn)for(const[d,l]of LIT)if(spots.has(d))drawMark(d,l,spots.get(d),used,hit);if(first!==all)all.filter(d=>!LIT.has(d)).forEach(land);
   const z=near1(s);
   const hung=[];if(z>.235)for(const q of RANKED){const f=grown(z,Math.max(q.up,near1(q.from)),.06);if(!f)continue;const[x,y]=S2(q.mx,q.my),t=flagBox(q,s,x,y),b=flagOnly(q,s,x,y);if(t[0]>vw||t[2]<0||t[1]>vh||t[3]<0||s<.62&&hit(b))continue;
     const h=flagH(s)*f,w=h*.75;cx.fillStyle='rgba(27,20,32,.3)';cx.beginPath();cx.ellipse(x+w*.12,y+3,w*.4,h*.06,0,0,7);cx.fill();cx.fillStyle='#6b4630';cx.fillRect(x-2,y-h*.9,4,h*.92);cx.drawImage(thumb(q.id),x-w/2,y-h,w,h);hung.push({q,x,y,b,t})}
@@ -100,32 +99,36 @@ function drawLabels(){
 // A loose brick in the Shield, for developers who zoom right in 
 const BRICK={x:3392,w:24,h:12};BRICK.y=wallY(BRICK.x)-24;
 function drawBrick(){const s=cam.s;if(s<1.8)return;const[x,y]=S2(BRICK.x,BRICK.y),w=BRICK.w*s,h=BRICK.h*s;if(x<-w||x>vw+w||y<-h||y>vh+h)return;cx.save();cx.translate(x,y);cx.rotate(-.07);cx.lineWidth=Math.max(2,1.6*s);cx.strokeStyle=INK;cx.lineJoin='round';cx.fillStyle='#b3a688';cx.fillRect(-w/2,-h/2,w,h);cx.strokeRect(-w/2,-h/2,w,h);cx.fillStyle='#4a3f38';cx.font=`700 ${h*.72}px ui-monospace,Menlo,monospace`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText('</>',0,h*.04);cx.restore();const p=Math.max(0,22-h/2);labels.push({r:[x-w/2-4,y-h/2-p,x+w/2+4,y+h/2+p],v:'contribute'})}
-// MCU notes on the map: lands the film uses stay bright inside a red border, dashed where the place is a guess, and the rest dim until you zoom in
-const part=(v,a,b)=>Math.max(0,Math.min(1,(v-a)/(b-a))),veiled=s=>1-part(s/fit(),1.3,3.5),REST=new Path2D;for(const d of DOMAINS)if(!LIT.has(d))REST.addPath(d.path);
-function drawLit(){const s=cam.s,w=1.6+1.6*part(s,.1,.6);if(lens==='art'&&veiled(s)){cx.globalAlpha=.45*veiled(s);cx.fillStyle='#231c3a';cx.fill(REST);cx.globalAlpha=1}
-  cx.lineJoin='round';cx.lineCap='butt';for(const[d,[f]]of[...LIT].sort((a,b)=>!!b[1][0].guess-!!a[1][0].guess)){const[a,b]=S2(d.bb[0],d.bb[1]),[c,e]=S2(d.bb[2],d.bb[3]);if(a>vw+20||b>vh+20||c<-20||e<-20)continue;
-    cx.strokeStyle=INK;cx.lineWidth=(w+2.4)/s;cx.stroke(d.path);if(f.guess)cx.setLineDash([6/s,4.5/s]);cx.strokeStyle='#d92f2a';cx.lineWidth=w/s;cx.stroke(d.path);cx.setLineDash([])}}
-// Groups of people wait in the sea: a name with a small red flag from far away, everyone's flag closer in. On small phones the vault's name sits higher, clear of the zoom buttons
-const BOXES=FILM_PLACES.filter(f=>f.box),cells=f=>{const[x,y,w,h,n]=f.box,rows=Math.ceil(f.who.length/n),cw=(w-16)/n,ch=(h-58)/rows,bh=Math.min(ch-26,(cw-10)/.75);return f.who.map((id,i)=>{const j=Math.floor(i/n),k=j===rows-1?f.who.length-j*n:n;return{id,x:x+w/2+(i%n-(k-1)/2)*cw,y:y+52+j*ch,w:bh*.75,h:bh}})};
+// MCU notes on the map. Comics names always lead: a land the film uses has a small red star by its name, or a question mark where the place is a guess. A little closer, the film's name opens beside it and a thin red border fades in
+const part=(v,a,b)=>Math.max(0,Math.min(1,(v-a)/(b-a))),mix=(a,b,k)=>a+(b-a)*k,closer=s=>part(s/fit(),1.04,1.18);
+function drawMark(d,l,n,used,hit){const s=cam.s,k=closer(s),px=Math.max(11,Math.min(26,38*s)),m=px*.48,name=l[0].name+(l[1]?' +'+(l.length-1):''),w=wide(name,900)*px,x=(n[0]+n[2])/2,c=(n[1]+n[3])/2,side=l[0].guess?1:-1,box=(x,y,h)=>[x-h,y-px*.58,x+h,y+px*.58],free=l=>l.find(r=>!hit(r));
+  const near=k&&free([n[3]+px*.6,n[1]-px*.6].map(y=>box(x,y,w/2+m+3))),far=free([box(n[2]+m,c,m),box(x,n[3]+px*.6,m),box(x,n[1]-px*.6,m)])||box(x,n[3]+px*.6,m),j=near?k:0,v=near?(near[1]+near[3])/2:0;
+  const u=mix((far[0]+far[2])/2,x+side*(w/2+2),j),y=mix((far[1]+far[3])/2,v,j),r=near||far;cx.globalAlpha=mix(.85,1,k);
+  if(l[0].guess)text('?',u,y,px*1.1,'#fff',900,true);else{cx.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5,q=m*(i%2?.48:1);cx.lineTo(u+Math.sin(a)*q,y-Math.cos(a)*q)}cx.closePath();cx.lineJoin='round';cx.lineWidth=3;cx.strokeStyle=INK;cx.stroke();cx.fillStyle='#ff5a4f';cx.fill()}
+  if(near){cx.globalAlpha=k;text(name,x-side*m,v,px,'#fff',900,true)}cx.globalAlpha=1;used.push(r);labels.push(l[1]?{r,d}:{r,film:l[0].id})}
+function drawLit(){const s=cam.s,k=closer(s),w=mix(1.2,2.4,part(s,.1,.5));if(!k)return;cx.lineJoin='round';cx.lineCap='butt';cx.strokeStyle='#d92f2a';cx.globalAlpha=k*.9;
+  for(const[d,[f]]of LIT){const[a,b]=S2(d.bb[0],d.bb[1]),[c,e]=S2(d.bb[2],d.bb[3]);if(a>vw+20||b>vh+20||c<-20||e<-20)continue;cx.lineWidth=w/s;if(f.guess)cx.setLineDash([7/s,5/s]);cx.stroke(d.path);cx.setLineDash([])}cx.globalAlpha=1}
+// Groups of people wait in the sea, everyone's flag in view. hd and room = space kept for the box's name and for the names under the flags. The box's name sits on top of the box when the map is small
+const BOXES=FILM_PLACES.filter(f=>f.box),cells=(f,hd=46,room=26)=>{const[x,y,w,h,n]=f.box,rows=Math.ceil(f.who.length/n),cw=(w-16)/n,ch=(h-hd-12)/rows,bh=Math.min(ch-room,(cw-10)/.75);return f.who.map((id,i)=>{const j=Math.floor(i/n),k=j===rows-1?f.who.length-j*n:n;return{id,x:x+w/2+(i%n-(k-1)/2)*cw,y:y+hd+6+j*ch,w:bh*.75,h:bh}})};
 BOXES.forEach(f=>f.cells=cells(f));
-// Each group sits on its own ground, drawn in map units: [flag color, how to draw it]
-const crack=[[.7,0],[.635,.11],[.66,.15],[.556,.25],[.556,.84],[.535,.9],[.56,1]],ring=(fill,line,w)=>{cx.fillStyle=fill;cx.fill();cx.lineWidth=w;cx.strokeStyle=line;cx.stroke()};
+// Each group sits on its own ground, drawn in map units
+const crack=[[.7,0],[.635,.11],[.66,.15],[.556,.25],[.556,.84],[.535,.9],[.56,1]],ring=(fill,line,w)=>{cx.fillStyle=fill;cx.fill();cx.lineWidth=Math.max(w,w*.35/cam.s);cx.strokeStyle=line;cx.stroke()};
 const GROUND={
-'f-vault':['#8fe0ea',(w,h,f)=>{ // frozen: glass with a sheen, and a cold tube behind everyone
+'f-vault':(w,h,f,l)=>{ // frozen: glass with a sheen, and a cold tube behind everyone
   cx.beginPath();cx.roundRect(0,0,w,h,16);ring('rgba(178,232,240,.62)',INK,6);cx.save();cx.clip();cx.fillStyle='rgba(255,255,255,.3)';for(const[a,b]of[[.1,.13],[.27,.04],[.72,.09]]){cx.beginPath();cx.moveTo(w*a+150,0);cx.lineTo(w*(a+b)+150,0);cx.lineTo(w*(a+b)-150,h);cx.lineTo(w*a-150,h);cx.fill()}cx.restore();
-  for(const q of f.cells){cx.beginPath();cx.roundRect(q.x-f.box[0]-q.w/2-8,q.y-f.box[1]-7,q.w+16,q.h+13,26);ring('#d8fbf6','#3f8f9c',3)}}],
-'f-lost':['#e0533d',(w,h)=>{ // two worlds that hit each other, under a red sky
-  for(const[g,c]of[[-1,'#8d2a35'],[1,'#b0432f']]){cx.beginPath();cx.moveTo(g<0?0:w,g*7);for(const[x,y]of crack)cx.lineTo(w*x+g*5,h*y+g*7);cx.lineTo(g<0?0:w,h+g*7);cx.closePath();ring(c,INK,6)}}],
-'f-fallen':['#9b95a8',(w,h)=>{ // a memorial stone
+  for(const q of l){cx.beginPath();cx.roundRect(q.x-f.box[0]-q.w/2-8,q.y-f.box[1]-7,q.w+16,q.h+13,26);ring('#d8fbf6','#3f8f9c',3)}},
+'f-lost':(w,h)=>{ // two worlds that hit each other, under a red sky
+  for(const[g,c]of[[-1,'#8d2a35'],[1,'#b0432f']]){cx.beginPath();cx.moveTo(g<0?0:w,g*7);for(const[x,y]of crack)cx.lineTo(w*x+g*5,h*y+g*7);cx.lineTo(g<0?0:w,h+g*7);cx.closePath();ring(c,INK,6)}},
+'f-fallen':(w,h)=>{ // a memorial stone
   cx.beginPath();cx.moveTo(0,h);cx.lineTo(0,46);cx.quadraticCurveTo(0,0,60,-4);cx.quadraticCurveTo(w/2,-44,w-60,-4);cx.quadraticCurveTo(w,0,w,46);cx.lineTo(w,h);cx.closePath();ring('#3a3644',INK,6);
-  cx.beginPath();cx.moveTo(13,h-13);cx.lineTo(13,50);cx.quadraticCurveTo(13,12,64,8);cx.quadraticCurveTo(w/2,-30,w-64,8);cx.quadraticCurveTo(w-13,12,w-13,50);cx.lineTo(w-13,h-13);cx.closePath();cx.lineWidth=2.5;cx.strokeStyle='#8a8496';cx.stroke()}],
-'f-next':['#fff3c4',(w,h)=>{ // not filled in yet
-  cx.beginPath();cx.roundRect(0,0,w,h,16);cx.fillStyle='rgba(255,255,255,.12)';cx.fill();cx.setLineDash([20,13]);cx.lineWidth=9;cx.strokeStyle=INK;cx.stroke();cx.lineWidth=4.5;cx.strokeStyle='#fff3c4';cx.stroke();cx.setLineDash([])}]};
-function drawGroup(f,used){const s=cam.s,[x,y,w,h]=f.box,[X,Y]=S2(0,0),k=part(s,.3,.36),px=Math.max(13,Math.min(38,34*s)),n=wide(f.name,900)*px+px*1.1,l=Math.max(X+4,Math.min(X+W*s-n-4,X+(x+w/2)*s-n/2)),far=Y+(y<99?y+30:y+h/2*(x<99?part(s,.06,.16):1))*s,v=far+(Y+(y+26)*s-far)*k,b=[X+x*s,Y+y*s,X+(x+w)*s,Y+(y+h)*s];if(Math.min(b[0],l)>vw||Math.max(b[2],l+n)<0||b[1]>vh||b[3]<0)return;
-  const[flag,ground]=GROUND[f.id];if(k){cx.save();cx.globalAlpha=k;cx.translate(b[0],b[1]);cx.scale(s,s);cx.lineJoin='round';ground(w,h,f);cx.restore()}
-  cx.beginPath();for(const[i,j]of[[-1,-.5],[1,-.5],[1,.5],[0,.18],[-1,.5]])cx.lineTo(l+px*(.35+i*.3),v+j*px);cx.closePath();cx.lineJoin='round';cx.lineWidth=3.5;cx.strokeStyle=INK;cx.stroke();cx.fillStyle=flag;cx.fill();text(f.name,l+px*.4+n/2,v,px,'#fff',900,true);
-  const r=k?b:[l,v-px*.7,l+n,v+px*.7];used.push(r);labels.push({r,film:f.id});
-  if(k)for(const q of f.cells){const[u,v]=S2(q.x,q.y),m=q.w*s,n=q.h*s;cx.globalAlpha=k;cx.drawImage(thumb(q.id),u-m/2,v,m,n);cx.globalAlpha=1;if(s>.45){labels.push({r:[u-m/2,v,u+m/2,v+n+20*s],who:q.id});const px=15*s;if(px>8.5)text(face(q.id).name.replace(/ \(.*|,.*/,''),u,v+n+12*s,px,'#fff',400)}}}
+  cx.beginPath();cx.moveTo(13,h-13);cx.lineTo(13,50);cx.quadraticCurveTo(13,12,64,8);cx.quadraticCurveTo(w/2,-30,w-64,8);cx.quadraticCurveTo(w-13,12,w-13,50);cx.lineTo(w-13,h-13);cx.closePath();cx.lineWidth=2.5;cx.strokeStyle='#8a8496';cx.stroke()},
+'f-next':(w,h)=>{ // not filled in yet
+  cx.beginPath();cx.roundRect(0,0,w,h,16);cx.fillStyle='rgba(255,255,255,.12)';cx.fill();const e=Math.max(1,.45/cam.s);cx.setLineDash([Math.max(20,3.5/cam.s),Math.max(13,2.6/cam.s)]);cx.lineWidth=9*e;cx.strokeStyle=INK;cx.stroke();cx.lineWidth=4.5*e;cx.strokeStyle='#fff3c4';cx.stroke();cx.setLineDash([])}};
+function drawGroup(f,used){const s=cam.s,[x,y,w,h]=f.box,[X,Y]=S2(0,0),px=Math.max(12,Math.min(38,34*s)),n=wide(f.name,900)*px+px*.5,l=Math.max(X+4,Math.min(X+W*s-n-4,X+(x+w/2)*s-n/2)),b=[X+x*s,Y+y*s,X+(x+w)*s,Y+(y+h)*s],k=part(s,.1,.19),low=b[1]+Math.max(26*s,px*.75),v=Math.max(mix(b[1]-px*.3,low,k),Math.min(low,top()+px*.7));if(Math.min(b[0],l)>vw||Math.max(b[2],l+n)<0||b[1]>vh||b[3]<0)return;
+  const all=cells(f,Math.max(46*k,(v+px*.62-b[1])/s),mix(12,26,part(s,.2,.45))),ground=GROUND[f.id];cx.save();cx.translate(b[0],b[1]);cx.scale(s,s);cx.lineJoin='round';ground(w,h,f,all);cx.restore();
+  used.push(b,[l,v-px*.7,l+n,v+px*.7]);labels.push({r:b,film:f.id},{r:[l,v-px*.7,l+n,v+px*.7],film:f.id});
+  for(const q of all){const[u,v]=S2(q.x,q.y),m=q.w*s,n=q.h*s;cx.drawImage(thumb(q.id),u-m/2,v,m,n);if(s>.45){labels.push({r:[u-m/2,v,u+m/2,v+n+20*s],who:q.id});const px=15*s;if(px>8.5)text(face(q.id).name.replace(/ \(.*|,.*/,''),u,v+n+12*s,px,'#fff',400)}}
+  text(f.name,l+n/2,v,px,'#fff',900,true)}
 function draw(now){
   cx.setTransform(dpr,0,0,dpr,0,0);cx.fillStyle=SEA;cx.fillRect(0,0,vw,vh);
   let miss=drawTiles();const t=still.matches?0:now/1000;if(lens==='art')drawTiny(cx,cam.s,near1(cam.s),dpr,...W2(0,0),...W2(vw,vh),S2);if(lens==='art'&&drawMids(cx,cam.s,near1(cam.s),dpr,...W2(0,0),...W2(vw,vh),S2,still.matches,now))miss=true;
@@ -160,14 +163,16 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(50,now-prev);pr
 const ptr=new Map();let moved=0,pinch=0;
 const touch=matchMedia('(pointer:coarse)');
 const pick=(x,y)=>{for(let i=labels.length-1;i>=0;i--){const l=labels[i];if(x>l.r[0]&&x<l.r[2]&&y>l.r[1]&&y<l.r[3])return l}
-  // Fingers get a taller target on the groups in the sea
-  if(touch.matches){const g=labels.find(l=>FP[l.film]?.box&&x>l.r[0]-6&&x<l.r[2]+6&&Math.abs(y-(l.r[1]+l.r[3])/2)<22);if(g)return g}
-  const[u,v]=W2(x,y);if(Math.abs(v-wallY(u)+10)<50&&u>WALL[0][0]&&u<WALL.at(-1)[0])return{d:BY.shield};const o=ownerAt(u,v),l=lit(DOMAINS[o]);return o<0?null:l&&!l[1]?{film:l[0].id}:{d:DOMAINS[o]}};
+  // The film's marks are small, so they can be tapped a little outside too, more so with a finger
+  const p=touch.matches?22:11,far=l=>Math.hypot(x-(l.r[0]+l.r[2])/2,y-(l.r[1]+l.r[3])/2),near=labels.filter(l=>l.film&&Math.abs(y-(l.r[1]+l.r[3])/2)<p&&Math.abs(x-(l.r[0]+l.r[2])/2)<Math.max(p,(l.r[2]-l.r[0])/2)).sort((a,b)=>far(a)-far(b))[0];if(near)return near;
+  const[u,v]=W2(x,y);if(Math.abs(v-wallY(u)+10)<50&&u>WALL[0][0]&&u<WALL.at(-1)[0])return{d:BY.shield};const o=ownerAt(u,v);return o>=0?{d:DOMAINS[o]}:null};
 function zoomAt(x,y,f){place(x,y,cam.s*f);fly=aim=null}
 cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);if(ptr.size===1)moved=0;pinch=0;fly=aim=null;$('hits').hidden=true};
 cv.onpointermove=e=>{const p=ptr.get(e.pointerId);if(!p){cv.classList.toggle('hot',!!pick(e.clientX,e.clientY));return}const dx=e.clientX-p[0],dy=e.clientY-p[1];p[0]=e.clientX;p[1]=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
   if(ptr.size===2){const[a,b]=[...ptr.values()],D=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoomAt((a[0]+b[0])/2,(a[1]+b[1])/2,D/pinch);pinch=D}else{cam.x-=dx/cam.s;cam.y-=dy/cam.s;clamp();cv.classList.add('drag')}dirty=true};
-cv.onpointerup=cv.onpointercancel=e=>{const n=ptr.size;ptr.delete(e.pointerId);pinch=0;cv.classList.remove('drag');if(n===1&&moved<7&&e.type==='pointerup'){const h=pick(e.clientX,e.clientY);if(h)h.v?go(h.v):h.film?go('film',h.film):h.who?go('person',h.who):go('domain',h.d.id,h.p)}};
+// A card can open right under the finger. Ignore the click that follows the same tap, so it can't press something on the card
+let tapped=-1e9;addEventListener('click',e=>{if(e.target!==cv&&e.timeStamp-tapped<350){e.stopPropagation();e.preventDefault()}tapped=-1e9},true);
+cv.onpointerup=cv.onpointercancel=e=>{const n=ptr.size;ptr.delete(e.pointerId);pinch=0;cv.classList.remove('drag');if(n===1&&moved<7&&e.type==='pointerup'){const h=pick(e.clientX,e.clientY);if(h&&e.pointerType==='touch')tapped=e.timeStamp;if(h)h.v?go(h.v):h.film?go('film',h.film):h.who?go('person',h.who):go('domain',h.d.id,h.p)}};
 cv.addEventListener('wheel',e=>{e.preventDefault();const d=Math.max(-240,Math.min(240,e.deltaY*[1,33,400][e.deltaMode]));zoomTo(e.clientX,e.clientY,Math.exp(-d*(e.ctrlKey?.01:.0016)),Math.abs(d)<50?60:105)},{passive:false});
 cv.onkeydown=e=>{const s=90/cam.s,m={ArrowLeft:[-s,0],ArrowRight:[s,0],ArrowUp:[0,-s],ArrowDown:[0,s]}[e.key];if(m){cam.x+=m[0];cam.y+=m[1];clamp();fly=aim=null;dirty=true;e.preventDefault()}else if(e.key==='+'||e.key==='=')glide(1.3);else if(e.key==='-')glide(1/1.3)};
 addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('tip').hidden){tip(false);HB.focus()}else if(!$('hits').hidden)$('hits').hidden=true;else if(asking)unask();else if($('panel').hidden&&!$('hint').hidden)hinted();else shut()}else if(e.key==='/'&&e.target.tagName!=='INPUT'){e.preventDefault();$('q').focus()}});
