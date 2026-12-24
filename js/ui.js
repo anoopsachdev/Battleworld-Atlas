@@ -11,9 +11,11 @@ function openGround(d,i){for(const need of[4,2,0])for(let R=120;R<620;R+=30)for(
 for(const d of DOMAINS){const q=PEOPLE.filter(p=>p.at===d.id);q.forEach((p,i)=>{if(d.wall){p.mx=d.x+(i-(q.length-1)/2)*330+140;p.my=wallY(p.mx)-70;return}[p.mx,p.my]=openGround(d,i)})}
 // A few stand slightly elsewhere, so their names fit early
 {const m='franklin 2420 1220 doom 2400 1720 sue 2230 1467 valeria 2560 1680 strange 4287 410 reed 1846 1673 tchalla 3818 656 cyclops 4635 484 peter 2056 1237 miles 2059 1394 ross 2320 340 jamie 2600 1000 medusa 2087 1592 blackbolt 1697 1438 zhengzu 3319 853 magneto 3086 1829 kelly 1544 815 kate 1918 800 rogers 974 1654 arkon 514 300 howard 3883 2020 starlord 1747 1301 wanda 2730 2142 carol 1225 2149 thor 2956 1297 sinister 890 2190 apocalypse 2798 320 maestro 2140 281 logan 761 582 shehulk 268 1900 shangchi 3191 832 parker 2293 1872 regent 2647 1817 osborn 4000 1527 stark 603 1511 morgan 338 260 kaufmann 3665 959 ultron 2324 2747 nomad 1144 1607 johnny 2600 1440'.split(' ');for(let i=0;i<m.length;i+=3)[PP[m[i]].mx,PP[m[i]].my]=[+m[i+1],+m[i+2]];for(const[k,x]of[['ben',2200],['thanos',2730],['brand',3060]])[PP[k].mx,PP[k].my]=[x,wallY(x)-70]}
-// Zoom order: land names, the best-known people, everyone else, smaller places, medium scenery (mid.js), tiny objects (tiny.js)
-PEOPLE.forEach((p,i)=>{const k=KNOWN.findIndex(q=>q[1]===p.id);p.rank=k<0?99+i:k;p.up=k>=0?.235+.07*k/KNOWN.length:.3+.12*hash(i,9);p.tag=p.name.replace(/ \(.*/,'')});
-PLACES.forEach(p=>p.up=.42+.1*hash(p.x|0,p.y|0,8));
+// Zoom order: land names, then flags with each name a little later: film favourites, big comics names, everyone else. Smaller places, medium scenery (mid.js) and tiny objects (tiny.js) follow
+const BIGNAMES='gwen shehulk apocalypse ultron cyclops maker sinister molecule valeria franklin khonshu modok blackbolt medusa ross hyperion kate parker'.split(' ');
+{const rest=PEOPLE.filter(p=>!BIGNAMES.includes(p.id)&&!KNOWN.some(k=>k[1]===p.id)).map(p=>p.id);
+ [[KNOWN.map(k=>k[1]),0,.235,.035,.285,.045],[BIGNAMES,1,.305,.045,.375,.055],[rest,2,.37,.05,.46,.06]].forEach(([l,g,f,a,n,b])=>l.forEach((id,i)=>{const p=PP[id],t=i/l.length;p.group=g;p.rank=g*99+i;p.up=f+a*t;p.say=n+b*t;p.tag=p.name.replace(/ \(.*/,'')}))}
+PLACES.forEach(p=>p.up=.47+.08*hash(p.x|0,p.y|0,8));
 const RANKED=[...PEOPLE].sort((a,b)=>a.rank-b.rank);
 let vw=1,vh=1,dpr=1,cam={x:2430,y:1650,s:.25},fly=null,lens='art',sel=null,filmOn=false,dirty=true,labels=[];try{filmOn=localStorage.getItem('atlas-film')==='1'}catch{}
 const fit=()=>filmOn?Math.min(vw/(W+90),(vh-top()-(vw>640?74:0))/(H+90)):Math.min(vw/(W-250),(vh-top())/(H-150)),top=()=>document.querySelector('header').offsetHeight,home=()=>({x:W/2-(filmOn?0:20),y:H/2-(top()-(filmOn&&vw>640?74:0))/2/fit(),s:fit()});
@@ -58,16 +60,18 @@ const landAt=d=>d.wall?[2420,2508]:[d.sx,d.sy+86],crosses=(a,b)=>a[0]<b[2]&&a[2]
 const LANDS=[...DOMAINS].sort((a,b)=>(b.id==='doomstadt')-(a.id==='doomstadt')||(b.wall||0)-(a.wall||0)||b.bb[2]-b.bb[0]-(a.bb[2]-a.bb[0]));
 // A banner with its name under it, and a place's dot with its name
 const flagH=s=>Math.max(36,Math.min(150,76*s)),tagP=s=>Math.max(12,Math.min(22,13*s)),dotR=s=>Math.min(11,5+s*4),dotP=s=>Math.min(21,12+s*6);
+const flagOnly=(q,s,x,y)=>{const h=flagH(s),w=h*.375;return[x-w,y-h,x+w,y+4]};
 const flagBox=(q,s,x,y)=>{const h=flagH(s),w=Math.max(h*.75,wide(q.tag,400)*tagP(s)+6)/2;return[x-w,y-h,x+w,y+tagP(s)+6]};
 // A place's name goes below its dot, or above or beside it if that fits sooner
 const dotText=(p,s,x,y)=>{const w=wide(p.name,400)*dotP(s)/2+3,R=dotR(s),h=dotP(s);return[[x,y+R+h*.6+2],[x,y-R-h*.6-2],[x+R+w+2,y],[x-R-w-2,y]][p.side||0]};
 const dotBox=(p,s,x,y)=>{const w=wide(p.name,400)*dotP(s)/2+3,R=dotR(s),h=dotP(s)*.6+2,[a,b]=dotText(p,s,x,y);return[Math.min(x-R,a-w),Math.min(y-R,b-h),Math.max(x+R,a+w),Math.max(y+R,b+h)]};
 // Find how close you must be before each one fits. The more important one wins, and once shown it stays while you zoom in
 function settle(){const steps=[];for(let s=4.5;s>.07;s*=.95){const used=[];for(const d of LANDS){const[x,y]=landAt(d),n=landName(d,s,x*s,y*s,r=>used.some(u=>crosses(r,u)));if(n)used.push(n.r)}steps.push({s,used,marks:DOMAINS.filter(d=>!d.wall).map(d=>[(d.sx-62)*s,(d.sy-130)*s,(d.sx+62)*s,(d.sy+40)*s])})}
-  const fits=(q,box,x,y)=>{let n=0;for(;n<steps.length;n++){const{s,used,marks}=steps[n],b=box(q,s,x*s,y*s),on=u=>crosses(b,u);if(used.some(on)||box===flagBox&&marks.some(on))break}return n};
-  const keep=(q,box,x,y)=>{const n=fits(q,box,x,y);q.from=n?steps[n-1].s:9;for(const t of steps.slice(0,n))t.used.push(box(q,t.s,x*t.s,y*t.s))};
-  for(const q of RANKED)keep(q,flagBox,q.mx,q.my);
-  for(const p of PLACES){let best=-1,side=0;for(let i=0;i<4;i++){p.side=i;const n=fits(p,dotBox,p.x,p.y);if(n>best){best=n;side=i}}p.side=side;keep(p,dotBox,p.x,p.y)}}
+  const fits=(q,box,x,y,up,own)=>{let n=0;for(;n<steps.length&&steps[n].s>=up;n++){const{s,used,marks}=steps[n],b=box(q,s,x*s,y*s),on=u=>u!==own?.[n]&&crosses(b,u);if(used.some(on)||box!==dotBox&&marks.some(on))break}return n};
+  const keep=(q,box,x,y,up,own)=>{const n=fits(q,box,x,y,up,own),l=steps.slice(0,n).map(t=>box(q,t.s,x*t.s,y*t.s));l.forEach((b,i)=>steps[i].used.push(b));return{l,at:!n?9:n<steps.length&&steps[n].s<up?up:steps[n-1].s}};
+  // Within each group all the flags find room first, then the names
+  for(const g of[0,1,2]){const q=RANKED.filter(p=>p.group===g);for(const p of q){const k=keep(p,flagOnly,p.mx,p.my,p.up);p.from=k.at;p.own=k.l}for(const p of q)p.named=keep(p,flagBox,p.mx,p.my,Math.max(p.say,p.from),p.own).at}
+  for(const p of PLACES){let best=-1,side=0;for(let i=0;i<4;i++){p.side=i;const n=fits(p,dotBox,p.x,p.y,p.up);if(n>best){best=n;side=i}}p.side=side;p.from=keep(p,dotBox,p.x,p.y,p.up).at}}
 // Scenery that comes in later keeps clear of banners and names
 function clearing(){for(const[grid,tall]of[[MIDS,1],[TINIES,0]])for(const[k,l]of grid)grid.set(k,l.filter(q=>{const[u,t]=tall&&BULK[q.k]||[1,1],s=q.at,b=[(q.x-u*q.s)*s,(q.y-t*q.s)*s,(q.x+u*q.s)*s,(q.y+3)*s];
   return!PEOPLE.some(p=>Math.abs(p.mx-q.x)<200&&Math.abs(p.my-q.y)<200&&crosses(b,flagBox(p,s,p.mx*s,p.my*s)))&&!PLACES.some(p=>Math.abs(p.x-q.x)<200&&Math.abs(p.y-q.y)<200&&crosses(b,dotBox(p,s,p.x*s,p.y*s)))}))}
@@ -78,10 +82,13 @@ function drawLabels(){
   for(const d of sel?[sel,...LANDS.filter(d=>d!==sel)]:LANDS){const[x,y]=S2(...landAt(d));if(x<-200||x>vw+200||y<-160||y>vh+160)continue;const n=landName(d,s,x,y,hit);if(!n)continue;
     used.push(n.r);n.ls.forEach((l,i)=>text(l,x,y+n.o+(i-(n.ls.length-1)/2)*n.px*.95,n.px,d===sel?'#ffd23f':'#fff'));labels.push({r:n.r,d})}
   const z=near1(s);
-  if(z>.235)for(const q of RANKED){const f=grown(z,Math.max(q.up,near1(q.from)),.06);if(!f)continue;const[x,y]=S2(q.mx,q.my),t=flagBox(q,s,x,y);if(t[0]>vw||t[2]<0||t[1]>vh||t[3]<0)continue;const no=hit(t);if(no&&s<.62)continue;
-    const h=flagH(s)*f,w=h*.75;cx.fillStyle='rgba(27,20,32,.3)';cx.beginPath();cx.ellipse(x+w*.12,y+3,w*.4,h*.06,0,0,7);cx.fill();cx.fillStyle='#6b4630';cx.fillRect(x-2,y-h*.9,4,h*.92);cx.drawImage(thumb(q.id),x-w/2,y-h,w,h);
-    if(!no){used.push(t);const px=tagP(s);text(q.tag,x,y+px*.6+4,px,'#fff',400)}labels.push({r:no?[x-w/2,y-h,x+w/2,y]:t,who:q.id})}
-  if(z>.42)for(const p of PLACES){const f=grown(z,Math.max(p.up,near1(p.from)),.06);if(!f)continue;const[x,y]=S2(p.x,p.y),r=dotBox(p,s,x,y);if(r[0]>vw||r[2]<0||r[1]>vh||r[3]<0||hit(r))continue;const R=dotR(s),px=dotP(s);
+  const hung=[];if(z>.235)for(const q of RANKED){const f=grown(z,Math.max(q.up,near1(q.from)),.06);if(!f)continue;const[x,y]=S2(q.mx,q.my),t=flagBox(q,s,x,y),b=flagOnly(q,s,x,y);if(t[0]>vw||t[2]<0||t[1]>vh||t[3]<0||s<.62&&hit(b))continue;
+    const h=flagH(s)*f,w=h*.75;cx.fillStyle='rgba(27,20,32,.3)';cx.beginPath();cx.ellipse(x+w*.12,y+3,w*.4,h*.06,0,0,7);cx.fill();cx.fillStyle='#6b4630';cx.fillRect(x-2,y-h*.9,4,h*.92);cx.drawImage(thumb(q.id),x-w/2,y-h,w,h);hung.push({q,x,y,b,t})}
+  // Then the names, fading in once there's room
+  for(const o of hung)used.push(o.b);
+  for(const{q,x,y,b,t}of hung){const at=Math.max(q.say,near1(q.named)),a=Math.min(1,(z-at)/(at*.012)),px=tagP(s),n=[t[0],y+4,t[2],t[3]],on=a>0&&!used.some(u=>u!==b&&crosses(n,u));
+    if(on){used.push(n);cx.globalAlpha=a;text(q.tag,x,y+px*.6+4,px,'#fff',400);cx.globalAlpha=1}labels.push({r:on?t:b,who:q.id,named:on})}
+  if(z>.47)for(const p of PLACES){const f=grown(z,Math.max(p.up,near1(p.from)),.06);if(!f)continue;const[x,y]=S2(p.x,p.y),r=dotBox(p,s,x,y);if(r[0]>vw||r[2]<0||r[1]>vh||r[3]<0||hit(r))continue;const R=dotR(s),px=dotP(s);
     used.push(r);cx.beginPath();cx.arc(x,y,R*f,0,7);cx.fillStyle='#fff';cx.fill();cx.lineWidth=3;cx.strokeStyle=INK;cx.stroke();text(p.name,...dotText(p,s,x,y),px,'#fff',400);labels.push({r:[Math.min(r[0],x-15),Math.min(r[1],y-15),Math.max(r[2],x+15),Math.max(r[3],y+15)],d:p.d,p})}
 }
 // A loose brick in the Shield, for developers who zoom right in 
