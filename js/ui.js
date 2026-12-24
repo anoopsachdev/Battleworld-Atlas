@@ -45,10 +45,10 @@ function drawTiles(){
   return miss;
 }
 const lensOf=d=>lens==='family'?FAM[d.fam]:lens==='rule'?RULE[d.rule]:DANGER[d.danger];
-// Outlined names are slow to draw, so each is drawn once per size step and that picture is scaled to fit in between. Film names get a red ring inside the ink
-function text(s,x,y,px,fill='#fff',w=900,film){const n=Math.ceil(Math.log(px*dpr)/.14-1e-6),id=s+fill+w+n+!!film;let c=names.get(id);
-  if(!c){const p=Math.exp(n*.14),font=`${w} ${p}px "Londrina Solid",Impact,sans-serif`,o=Math.max(3.5*dpr,p*.24)*(film?1.75:1);c=document.createElement('canvas');let q=c.getContext('2d');q.font=font;c.width=Math.ceil(q.measureText(s).width+o*2+4);c.height=Math.ceil(p*1.5+o*2);q=c.getContext('2d');
-    q.font=font;q.textAlign='center';q.textBaseline='middle';q.lineJoin='round';q.lineWidth=o;q.strokeStyle=INK;q.strokeText(s,c.width/2,c.height/2);if(film){q.lineWidth=o*.62;q.strokeStyle='#d92f2a';q.strokeText(s,c.width/2,c.height/2)}q.fillStyle=fill;q.fillText(s,c.width/2,c.height/2);c.p=p;names.set(id,c);if(names.size>900)names.delete(names.keys().next().value)}
+// Outlined names are slow to draw, so each is drawn once per size step and that picture is scaled to fit in between.
+function text(s,x,y,px,fill='#fff',w=900){const n=Math.ceil(Math.log(px*dpr)/.14-1e-6),id=s+fill+w+n;let c=names.get(id);
+  if(!c){const p=Math.exp(n*.14),font=`${w} ${p}px "Londrina Solid",Impact,sans-serif`,o=Math.max(3.5*dpr,p*.24);c=document.createElement('canvas');let q=c.getContext('2d');q.font=font;c.width=Math.ceil(q.measureText(s).width+o*2+4);c.height=Math.ceil(p*1.5+o*2);q=c.getContext('2d');
+    q.font=font;q.textAlign='center';q.textBaseline='middle';q.lineJoin='round';q.lineWidth=o;q.strokeStyle=INK;q.strokeText(s,c.width/2,c.height/2);q.fillStyle=fill;q.fillText(s,c.width/2,c.height/2);c.p=p;names.set(id,c);if(names.size>900)names.delete(names.keys().next().value)}
   const k=px/c.p;cx.drawImage(c,x-c.width*k/2,y-c.height*k/2,c.width*k,c.height*k)}
 // Name widths, measured once and scaled
 const widths=new Map(),wide=(t,w)=>{let v=widths.get(w+t);if(!v){cx.font=`${w} 100px "Londrina Solid",Impact,sans-serif`;v=cx.measureText(t).width/100;widths.set(w+t,v)}return v};
@@ -88,24 +88,30 @@ function drawLabels(){
   if(filmOn)for(const[d,l]of LIT)if(spots.has(d))drawMark(d,l,spots.get(d),used,hit);if(first!==all)all.filter(d=>!LIT.has(d)).forEach(land);
   const z=near1(s);
   const hung=[];if(z>.235)for(const q of RANKED){const f=grown(z,Math.max(q.up,near1(q.from)),.06);if(!f)continue;const[x,y]=S2(q.mx,q.my),t=flagBox(q,s,x,y),b=flagOnly(q,s,x,y);if(t[0]>vw||t[2]<0||t[1]>vh||t[3]<0||s<.62&&hit(b))continue;
-    const h=flagH(s)*f,w=h*.75;cx.fillStyle='rgba(27,20,32,.3)';cx.beginPath();cx.ellipse(x+w*.12,y+3,w*.4,h*.06,0,0,7);cx.fill();cx.fillStyle='#6b4630';cx.fillRect(x-2,y-h*.9,4,h*.92);cx.drawImage(thumb(q.id),x-w/2,y-h,w,h);hung.push({q,x,y,b,t})}
+    const h=flagH(s)*f,w=h*.75;cx.fillStyle='rgba(27,20,32,.3)';cx.beginPath();cx.ellipse(x+w*.12,y+3,w*.4,h*.06,0,0,7);cx.fill();const o=warm('who:'+q.id)*h*.04;cx.fillStyle='#6b4630';cx.fillRect(x-2,y-h*.9-o,4,h*.92+o);cx.drawImage(thumb(q.id),x-w/2,y-h-o,w,h);hung.push({q,x,y,b,t})}
   // Then the names, fading in once there's room
   for(const o of hung)used.push(o.b);
   for(const{q,x,y,b,t}of hung){const at=Math.max(q.say,near1(q.named)),a=Math.min(1,(z-at)/(at*.012)),px=tagP(s),n=[t[0],y+4,t[2],t[3]],on=a>0&&!used.some(u=>u!==b&&crosses(n,u));
-    if(on){used.push(n);cx.globalAlpha=a;text(q.tag,x,y+px*.6+4,px,'#fff',400);cx.globalAlpha=1}labels.push({r:on?t:b,who:q.id,named:on})}
+    if(on){used.push(n);cx.globalAlpha=a;text(q.tag,x,y+px*.6+4,px,hot==='who:'+q.id?'#ffeeb0':'#fff',400);cx.globalAlpha=1}labels.push({r:on?t:b,who:q.id,named:on})}
   if(z>.47)for(const p of PLACES){const f=grown(z,Math.max(p.up,near1(p.from)),.06);if(!f)continue;const[x,y]=S2(p.x,p.y),r=dotBox(p,s,x,y);if(r[0]>vw||r[2]<0||r[1]>vh||r[3]<0||hit(r))continue;const R=dotR(s),px=dotP(s);
     used.push(r);cx.beginPath();cx.arc(x,y,R*f,0,7);cx.fillStyle='#fff';cx.fill();cx.lineWidth=3;cx.strokeStyle=INK;cx.stroke();text(p.name,...dotText(p,s,x,y),px,'#fff',400);labels.push({r:[Math.min(r[0],x-15),Math.min(r[1],y-15),Math.max(r[2],x+15),Math.max(r[3],y+15)],d:p.d,p})}
 }
 // A loose brick in the Shield, for developers who zoom right in 
 const BRICK={x:3392,w:24,h:12};BRICK.y=wallY(BRICK.x)-24;
 function drawBrick(){const s=cam.s;if(s<1.8)return;const[x,y]=S2(BRICK.x,BRICK.y),w=BRICK.w*s,h=BRICK.h*s;if(x<-w||x>vw+w||y<-h||y>vh+h)return;cx.save();cx.translate(x,y);cx.rotate(-.07);cx.lineWidth=Math.max(2,1.6*s);cx.strokeStyle=INK;cx.lineJoin='round';cx.fillStyle='#b3a688';cx.fillRect(-w/2,-h/2,w,h);cx.strokeRect(-w/2,-h/2,w,h);cx.fillStyle='#4a3f38';cx.font=`700 ${h*.72}px ui-monospace,Menlo,monospace`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText('</>',0,h*.04);cx.restore();const p=Math.max(0,22-h/2);labels.push({r:[x-w/2-4,y-h/2-p,x+w/2+4,y+h/2+p],v:'contribute'})}
-// MCU notes on the map. Comics names always lead: a land the film uses has a small red star by its name, or a question mark where the place is a guess. A little closer, the film's name opens beside it and a thin red border fades in
+// MCU notes on the map. Comics names always lead: a land the film uses has a small round red button by its name, with a star, or a question mark where the place is a guess. A little closer it opens into the film's name, and a thin red border fades in
 const part=(v,a,b)=>Math.max(0,Math.min(1,(v-a)/(b-a))),mix=(a,b,k)=>a+(b-a)*k,closer=s=>part(s/fit(),1.04,1.18);
-function drawMark(d,l,n,used,hit){const s=cam.s,k=closer(s),px=Math.max(11,Math.min(26,38*s)),m=px*.48,name=l[0].name+(l[1]?' +'+(l.length-1):''),w=wide(name,900)*px,x=(n[0]+n[2])/2,c=(n[1]+n[3])/2,side=l[0].guess?1:-1,box=(x,y,h)=>[x-h,y-px*.58,x+h,y+px*.58],free=l=>l.find(r=>!hit(r));
-  const near=k&&free([n[3]+px*.6,n[1]-px*.6].map(y=>box(x,y,w/2+m+3))),far=free([box(n[2]+m,c,m),box(x,n[3]+px*.6,m),box(x,n[1]-px*.6,m)])||box(x,n[3]+px*.6,m),j=near?k:0,v=near?(near[1]+near[3])/2:0;
-  const u=mix((far[0]+far[2])/2,x+side*(w/2+2),j),y=mix((far[1]+far[3])/2,v,j),r=near||far;cx.globalAlpha=mix(.85,1,k);
-  if(l[0].guess)text('?',u,y,px*1.1,'#fff',900,true);else{cx.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5,q=m*(i%2?.48:1);cx.lineTo(u+Math.sin(a)*q,y-Math.cos(a)*q)}cx.closePath();cx.lineJoin='round';cx.lineWidth=3;cx.strokeStyle=INK;cx.stroke();cx.fillStyle='#ff5a4f';cx.fill()}
-  if(near){cx.globalAlpha=k;text(name,x-side*m,v,px,'#fff',900,true)}cx.globalAlpha=1;used.push(r);labels.push(l[1]?{r,d}:{r,film:l[0].id})}
+// What the mouse is over: a film name, a person or a land. Each answers a little differently, and always faintly
+let hot=null,hotAt=0;const warm=id=>hot===id?still.matches?1:part(performance.now()-hotAt,0,140):0,hotId=l=>!l?null:l.film||(l.who?'who:'+(l.box||'')+l.who:l.d?'land:'+l.d.id:null),hover=l=>{const h=hotId(l);if(h!==hot){hot=h;hotAt=performance.now();dirty=true}};
+// A small button on the map: a sign (star, ? or none), a name and an arrow. Under the mouse its writing turns pale yellow
+const pillW=(name,px,sign)=>wide(name,900)*px+px*(sign?2.35:1.65);
+function pill([a,b,c,d],px,name,sign,id,k=1){const h=d-b,y=(b+d)/2,o=warm(id),ink=`rgb(255,${mix(255,226,o)|0},${mix(255,130,o)|0})`,e=Math.max(1.5,px*.12),face=()=>{cx.beginPath();cx.roundRect(a,b,c-a,h,h/2)};
+  cx.lineJoin='round';cx.save();cx.translate(0,e);face();cx.fillStyle=cx.strokeStyle=INK;cx.lineWidth=e*1.5;cx.stroke();cx.fill();cx.restore();face();cx.stroke();cx.fillStyle='#d92f2a';cx.fill();cx.fillStyle=ink;
+  if(sign){const u=a+h/2;if(sign==='?'){cx.font=`900 ${px}px "Londrina Solid",Impact,sans-serif`;cx.fillText('?',u,y+px*.05)}else{cx.beginPath();for(let i=0;i<10;i++){const g=i*Math.PI/5,q=px*(i%2?.2:.44);cx.lineTo(u+Math.sin(g)*q,y-Math.cos(g)*q)}cx.fill()}}
+  if(!name||k<.5)return;cx.globalAlpha=(k-.5)*2;cx.font=`900 ${px}px "Londrina Solid",Impact,sans-serif`;const w=wide(name,900)*px,x=a+px*(sign?1.3:.6);cx.fillText(name,x+w/2,y+px*.05);const z=x+w+px*.42;cx.beginPath();cx.moveTo(z-px*.1,y-px*.24);cx.lineTo(z+px*.14,y);cx.lineTo(z-px*.1,y+px*.24);cx.lineWidth=Math.max(1.6,px*.15);cx.strokeStyle=ink;cx.lineCap='round';cx.stroke();cx.globalAlpha=1}
+function drawMark(d,l,n,used,hit){const s=cam.s,k=closer(s),px=Math.max(11,Math.min(21,36*s)),h=px*1.4,m=h/2,name=l[0].name+(l[1]?' +'+(l.length-1):''),w=pillW(name,px,1)/2,x=(n[0]+n[2])/2,c=(n[1]+n[3])/2,box=(x,y,w)=>[x-w,y-m,x+w,y+m],free=l=>l.find(r=>!hit(r)),over=r=>used.reduce((t,u)=>t+Math.max(0,Math.min(r[2],u[2])-Math.max(r[0],u[0]))*Math.max(0,Math.min(r[3],u[3])-Math.max(r[1],u[1])),0),spot=l=>free(l)||l.reduce((a,b)=>over(b)<over(a)?b:a);
+  const low=n[3]+m+1,high=n[1]-m-3,near=k&&free([0,-.5,.5].flatMap(o=>[box(x+o*w,low,w),box(x+o*w,high,w)])),far=spot([[n[2]+m,c],[x,low],[x,high],[n[0]-m,c],[n[2]+m*.6,low],[n[0]-m*.6,low],[n[2]+m*.6,high],[n[0]-m*.6,high]].map(([x,y])=>box(x,y,m))),r=near?far.map((v,i)=>mix(v,near[i],k)):far,id=l[1]?d.id:l[0].id;
+  pill(r,px,near&&name,l[0].guess?'?':'*',l[1]?'land:'+id:id,k);used.push(near||far);labels.push(l[1]?{r,d}:{r,film:id})}
 function drawLit(){const s=cam.s,k=closer(s),w=mix(1.2,2.4,part(s,.1,.5));if(!k)return;cx.lineJoin='round';cx.lineCap='butt';cx.strokeStyle='#d92f2a';cx.globalAlpha=k*.9;
   for(const[d,[f]]of LIT){const[a,b]=S2(d.bb[0],d.bb[1]),[c,e]=S2(d.bb[2],d.bb[3]);if(a>vw+20||b>vh+20||c<-20||e<-20)continue;cx.lineWidth=w/s;if(f.guess)cx.setLineDash([7/s,5/s]);cx.stroke(d.path);cx.setLineDash([])}cx.globalAlpha=1}
 // Groups of people wait in the sea, everyone's flag in view. hd and room = space kept for the box's name and for the names under the flags. The box's name sits on top of the box when the map is small
@@ -114,9 +120,9 @@ BOXES.forEach(f=>f.cells=cells(f));
 // Each group sits on its own ground, drawn in map units
 const crack=[[.7,0],[.635,.11],[.66,.15],[.556,.25],[.556,.84],[.535,.9],[.56,1]],ring=(fill,line,w)=>{cx.fillStyle=fill;cx.fill();cx.lineWidth=Math.max(w,w*.35/cam.s);cx.strokeStyle=line;cx.stroke()};
 const GROUND={
-'f-vault':(w,h,f,l)=>{ // frozen: glass with a sheen, and a cold tube behind everyone
-  cx.beginPath();cx.roundRect(0,0,w,h,16);ring('rgba(178,232,240,.62)',INK,6);cx.save();cx.clip();cx.fillStyle='rgba(255,255,255,.3)';for(const[a,b]of[[.1,.13],[.27,.04],[.72,.09]]){cx.beginPath();cx.moveTo(w*a+150,0);cx.lineTo(w*(a+b)+150,0);cx.lineTo(w*(a+b)-150,h);cx.lineTo(w*a-150,h);cx.fill()}cx.restore();
-  for(const q of l){cx.beginPath();cx.roundRect(q.x-f.box[0]-q.w/2-8,q.y-f.box[1]-7,q.w+16,q.h+13,26);ring('#d8fbf6','#3f8f9c',3)}},
+'f-vault':(w,h,f,l)=>{ // frozen in green: glass with a sheen, and everyone in a tube
+  cx.beginPath();cx.roundRect(0,0,w,h,16);ring('rgba(72,176,116,.8)',INK,6);cx.save();cx.clip();cx.fillStyle='rgba(214,255,226,.28)';for(const[a,b]of[[.1,.13],[.27,.04],[.72,.09]]){cx.beginPath();cx.moveTo(w*a+150,0);cx.lineTo(w*(a+b)+150,0);cx.lineTo(w*(a+b)-150,h);cx.lineTo(w*a-150,h);cx.fill()}cx.restore();
+  for(const q of l){cx.beginPath();cx.roundRect(q.x-f.box[0]-q.w/2-8,q.y-f.box[1]-7,q.w+16,q.h+13,26);ring('#c4f8d3','#1f6b43',3)}},
 'f-lost':(w,h)=>{ // two worlds that hit each other, under a red sky
   for(const[g,c]of[[-1,'#8d2a35'],[1,'#b0432f']]){cx.beginPath();cx.moveTo(g<0?0:w,g*7);for(const[x,y]of crack)cx.lineTo(w*x+g*5,h*y+g*7);cx.lineTo(g<0?0:w,h+g*7);cx.closePath();ring(c,INK,6)}},
 'f-fallen':(w,h)=>{ // a memorial stone
@@ -124,16 +130,17 @@ const GROUND={
   cx.beginPath();cx.moveTo(13,h-13);cx.lineTo(13,50);cx.quadraticCurveTo(13,12,64,8);cx.quadraticCurveTo(w/2,-30,w-64,8);cx.quadraticCurveTo(w-13,12,w-13,50);cx.lineTo(w-13,h-13);cx.closePath();cx.lineWidth=2.5;cx.strokeStyle='#8a8496';cx.stroke()},
 'f-next':(w,h)=>{ // not filled in yet
   cx.beginPath();cx.roundRect(0,0,w,h,16);cx.fillStyle='rgba(255,255,255,.12)';cx.fill();const e=Math.max(1,.45/cam.s);cx.setLineDash([Math.max(20,3.5/cam.s),Math.max(13,2.6/cam.s)]);cx.lineWidth=9*e;cx.strokeStyle=INK;cx.stroke();cx.lineWidth=4.5*e;cx.strokeStyle='#fff3c4';cx.stroke();cx.setLineDash([])}};
-function drawGroup(f,used){const s=cam.s,[x,y,w,h]=f.box,[X,Y]=S2(0,0),px=Math.max(12,Math.min(38,34*s)),n=wide(f.name,900)*px+px*.5,l=Math.max(X+4,Math.min(X+W*s-n-4,X+(x+w/2)*s-n/2)),b=[X+x*s,Y+y*s,X+(x+w)*s,Y+(y+h)*s],k=part(s,.1,.19),low=b[1]+Math.max(26*s,px*.75),v=Math.max(mix(b[1]-px*.3,low,k),Math.min(low,top()+px*.7));if(Math.min(b[0],l)>vw||Math.max(b[2],l+n)<0||b[1]>vh||b[3]<0)return;
+function drawGroup(f,used){const s=cam.s,[x,y,w,h]=f.box,[X,Y]=S2(0,0),px=Math.max(12,Math.min(38,34*s)),n=pillW(f.name,px),l=Math.max(X+4,Math.min(X+W*s-n-4,X+(x+w/2)*s-n/2)),b=[X+x*s,Y+y*s,X+(x+w)*s,Y+(y+h)*s],k=part(s,.1,.19),low=b[1]+Math.max(26*s,px*.75),v=Math.max(mix(b[1]-px*.3,low,k),Math.min(low,top()+px*.7));if(Math.min(b[0],l)>vw||Math.max(b[2],l+n)<0||b[1]>vh||b[3]<0)return;
   const all=cells(f,Math.max(46*k,(v+px*.62-b[1])/s),mix(12,26,part(s,.2,.45))),ground=GROUND[f.id];cx.save();cx.translate(b[0],b[1]);cx.scale(s,s);cx.lineJoin='round';ground(w,h,f,all);cx.restore();
   used.push(b,[l,v-px*.7,l+n,v+px*.7]);labels.push({r:b,film:f.id},{r:[l,v-px*.7,l+n,v+px*.7],film:f.id});
-  for(const q of all){const[u,v]=S2(q.x,q.y),m=q.w*s,n=q.h*s;cx.drawImage(thumb(q.id),u-m/2,v,m,n);if(s>.45){labels.push({r:[u-m/2,v,u+m/2,v+n+20*s],who:q.id});const px=15*s;if(px>8.5)text(face(q.id).name.replace(/ \(.*|,.*/,''),u,v+n+12*s,px,'#fff',400)}}
-  text(f.name,l+n/2,v,px,'#fff',900,true)}
+  for(const q of all){const[u,v]=S2(q.x,q.y),m=q.w*s,n=q.h*s;const o=warm('who:'+f.id+q.id);cx.drawImage(thumb(q.id),u-m/2,v-o*n*.04,m,n);if(f.id==='f-vault'){cx.fillStyle='rgba(80,224,140,.15)';cx.beginPath();cx.roundRect(u-m/2-8*s,v-7*s,m+16*s,n+13*s,26*s);cx.fill()}if(s>.45){labels.push({r:[u-m/2,v,u+m/2,v+n+20*s],who:q.id,box:f.id});const px=15*s;if(px>8.5)text(face(q.id).name.replace(/ \(.*|,.*/,''),u,v+n+12*s,px,o?'#ffeeb0':'#fff',400)}}
+  pill([l,v-px*.7,l+n,v+px*.7],px,f.name,'',f.id)}
 function draw(now){
   cx.setTransform(dpr,0,0,dpr,0,0);cx.fillStyle=SEA;cx.fillRect(0,0,vw,vh);
   let miss=drawTiles();const t=still.matches?0:now/1000;if(lens==='art')drawTiny(cx,cam.s,near1(cam.s),dpr,...W2(0,0),...W2(vw,vh),S2);if(lens==='art'&&drawMids(cx,cam.s,near1(cam.s),dpr,...W2(0,0),...W2(vw,vh),S2,still.matches,now))miss=true;
   cx.save();cx.translate(vw/2,vh/2);cx.scale(cam.s,cam.s);cx.translate(-cam.x,-cam.y);
   if(lens!=='art')for(const d of DOMAINS){cx.globalAlpha=.72;cx.fillStyle=lensOf(d)[1];cx.fill(d.path);cx.globalAlpha=1;cx.lineWidth=7;cx.strokeStyle=INK;cx.stroke(d.path)}
+  const lit=hot?.startsWith('land:')&&BY[hot.slice(5)],glow=lit&&lit!==sel?warm(hot):0;if(glow&&!lit.wall){cx.fillStyle='#fff';cx.globalAlpha=.1*glow;cx.fill(lit.path);cx.globalAlpha=1}
   if(filmOn)drawLit();
   // moving water
   cx.strokeStyle='rgba(255,255,255,.55)';cx.lineCap='round';cx.lineWidth=4;const[a0,b0]=W2(0,0),[a1,b1]=W2(vw,vh);
@@ -168,11 +175,12 @@ const pick=(x,y)=>{for(let i=labels.length-1;i>=0;i--){const l=labels[i];if(x>l.
   const[u,v]=W2(x,y);if(Math.abs(v-wallY(u)+10)<50&&u>WALL[0][0]&&u<WALL.at(-1)[0])return{d:BY.shield};const o=ownerAt(u,v);return o>=0?{d:DOMAINS[o]}:null};
 function zoomAt(x,y,f){place(x,y,cam.s*f);fly=aim=null}
 cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);if(ptr.size===1)moved=0;pinch=0;fly=aim=null;$('hits').hidden=true};
-cv.onpointermove=e=>{const p=ptr.get(e.pointerId);if(!p){cv.classList.toggle('hot',!!pick(e.clientX,e.clientY));return}const dx=e.clientX-p[0],dy=e.clientY-p[1];p[0]=e.clientX;p[1]=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
+cv.onpointermove=e=>{const p=ptr.get(e.pointerId);if(!p){const l=pick(e.clientX,e.clientY);cv.classList.toggle('hot',!!l);hover(e.pointerType==='touch'?null:l);return}const dx=e.clientX-p[0],dy=e.clientY-p[1];p[0]=e.clientX;p[1]=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
   if(ptr.size===2){const[a,b]=[...ptr.values()],D=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoomAt((a[0]+b[0])/2,(a[1]+b[1])/2,D/pinch);pinch=D}else{cam.x-=dx/cam.s;cam.y-=dy/cam.s;clamp();cv.classList.add('drag')}dirty=true};
 // A card can open right under the finger. Ignore the click that follows the same tap, so it can't press something on the card
 let tapped=-1e9;addEventListener('click',e=>{if(e.target!==cv&&e.timeStamp-tapped<350){e.stopPropagation();e.preventDefault()}tapped=-1e9},true);
 cv.onpointerup=cv.onpointercancel=e=>{const n=ptr.size;ptr.delete(e.pointerId);pinch=0;cv.classList.remove('drag');if(n===1&&moved<7&&e.type==='pointerup'){const h=pick(e.clientX,e.clientY);if(h&&e.pointerType==='touch')tapped=e.timeStamp;if(h)h.v?go(h.v):h.film?go('film',h.film):h.who?go('person',h.who):go('domain',h.d.id,h.p)}};
+cv.onpointerleave=()=>hover(null);
 cv.addEventListener('wheel',e=>{e.preventDefault();const d=Math.max(-240,Math.min(240,e.deltaY*[1,33,400][e.deltaMode]));zoomTo(e.clientX,e.clientY,Math.exp(-d*(e.ctrlKey?.01:.0016)),Math.abs(d)<50?60:105)},{passive:false});
 cv.onkeydown=e=>{const s=90/cam.s,m={ArrowLeft:[-s,0],ArrowRight:[s,0],ArrowUp:[0,-s],ArrowDown:[0,s]}[e.key];if(m){cam.x+=m[0];cam.y+=m[1];clamp();fly=aim=null;dirty=true;e.preventDefault()}else if(e.key==='+'||e.key==='=')glide(1.3);else if(e.key==='-')glide(1/1.3)};
 addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('tip').hidden){tip(false);HB.focus()}else if(!$('hits').hidden)$('hits').hidden=true;else if(asking)unask();else if($('panel').hidden&&!$('hint').hidden)hinted();else shut()}else if(e.key==='/'&&e.target.tagName!=='INPUT'){e.preventDefault();$('q').focus()}});
@@ -182,18 +190,20 @@ const jump=e=>{if(e.type==='pointermove'&&!e.buttons)return;const r=mini.getBoun
 // ---- lenses
 const LENS={art:'Artwork',family:'Whose stories',rule:'Who rules',danger:'Danger'};
 function setLens(l){lens=l;dirty=true;$('lens').innerHTML=Object.entries(LENS).map(([k,v])=>`<button data-l="${k}" class="${k===l?'on':''}" aria-pressed="${k===l}">${v}</button>`).join('');
-  const m={family:FAM,rule:RULE,danger:DANGER}[l];$('key').innerHTML=m?Object.values(m).map(v=>`<span><i style="background:${v[1]}"></i>${v[0]}</span>`).join('')+(l==='danger'?'<span>My own rating</span>':''):'';document.body.style.setProperty('--tools',$('tools').offsetHeight+'px');point()}
+  const m={family:FAM,rule:RULE,danger:DANGER}[l];$('key').innerHTML=m?Object.values(m).map(v=>`<span><i style="background:${v[1]}"></i>${v[0]}</span>`).join('')+(l==='danger'?'<small>My own rating</small>':''):'';document.body.style.setProperty('--tools',$('tools').offsetHeight+'px');point()}
 $('lens').onclick=e=>{const b=e.target.closest('[data-l]');if(b)setLens(b.dataset.l)};
 
 // ---- panel
 const chip=p=>`<button class="chip" data-go="person:${p}">${PP[p].name}</button>`,dchip=d=>`<button class="chip" data-go="domain:${d}">${BY[d].name}</button>`;
 const gate=(t='Seen Doomsday? Show the MCU note')=>`<button class="gate" data-film="1">${t}<small>Contains film spoilers</small></button>`;
+// A land the film uses has two versions. Tabs at the top of both cards switch between them
+const tabs=(at,on)=>{const l=filmOn&&at?LIT.get(BY[at]):0;return l?`<div class="tabs">${[['domain:'+at,'Comics',BY[at].name],...l.map(f=>['film:'+f.id,'<i class="star"></i>MCU',f.name])].map(([go,k,n])=>`<button data-go="${go}" class="${go.startsWith('film')?'mcu':''}"${go.endsWith(':'+on)?' aria-current="true"':''}><small>${k}</small>${n}</button>`).join('')}</div>`:''};
 const tag=f=>`<span class="tag"><i style="background:${STATUS[f.status][1]}"></i>${STATUS[f.status][0]}</span>`;
 const scenesOf=id=>REELS.filter(s=>s.who.includes(id));
 const reelChips=l=>l.length?`<div class="row">${l.map(s=>`<button class="chip" data-go="reel:${REELS.indexOf(s)}">${s.t}</button>`).join('')}</div>`:'';
 // The film note inside a comics card
-const after=id=>{const a=AFTER[id],f=PP[id]&&face(id),here=BY[id]?FILM_PLACES.filter(q=>q.at===id):[];if(!a&&!f)return'';if(!filmOn)return gate();
-  return`<div class="film"><h3>In the films</h3>${f?`<p class="by"><b>${f.actor||f.name}</b>${f.actor?' as '+f.name:''} ${tag(f)}</p>`:''}${a?`<p>${a[0]}</p>`:''}${f?`<div class="row">${f.spot?`<button class="chip" data-go="film:${f.spot.id}">Now: ${f.spot.name}</button>`:''}</div>${scenesOf(id).length?'<p class="sm">Scenes in Doomsday</p>'+reelChips(scenesOf(id)):''}`:''}${here.length?`<div class="row">${here.map(q=>`<button class="chip" data-go="film:${q.id}">${q.name}</button>`).join('')}</div>`:''}</div>`};
+const after=id=>{const a=AFTER[id],f=PP[id]&&face(id);if(!a&&!f)return'';if(!filmOn)return gate();
+  return`<div class="film"><h3>In the films</h3>${f?`<p class="by"><b>${f.actor||f.name}</b>${f.actor?' as '+f.name:''} ${tag(f)}</p>`:''}${a?`<p>${a[0]}</p>`:''}${f?`<div class="row">${f.spot?`<button class="chip" data-go="film:${f.spot.id}">Now: ${f.spot.name}</button>`:''}</div>${scenesOf(id).length?'<p class="sm">Scenes in Doomsday</p>'+reelChips(scenesOf(id)):''}`:''}</div>`};
 const more=a=>`<details class="src"><summary>Sources</summary>${a.map(k=>`<a href="${SOURCES[k][1]}">${SOURCES[k][0]}</a>`).join('')}</details>`;
 const XSRC={starlord:['U','H'],wanda:['Q','W'],shiklah:['J'],nomad:['K'],captain:['P'],redking:['P'],maestro:['X','U'],ross:['X'],magneto:['Q'],howlett:['A','F'],khonshu:['A','F'],logan:['O','A']};
 const flagBtn=q=>`<button data-go="person:${q.id}"><canvas data-b="${q.id}"></canvas><span>${q.name}</span></button>`;
@@ -216,7 +226,7 @@ const VIEW={
   <h3>Find someone you know</h3><p>Faces from the films, and who to look up here.</p><div class="flags">${KNOWN.map(([n,id])=>`<button data-go="person:${id}"><canvas data-b="${id}"></canvas><span>${n}</span></button>`).join('')}</div>
   <h3>Just seen Doomsday?</h3><p>See how the film builds its own Battleworld, where it leaves everyone, and who is coming back.</p><div class="row"><button class="chip" data-go="films">The films</button><button class="chip" data-go="guide">Show me the buttons</button><button class="chip" data-go="about">About this atlas</button></div>`,()=>{scene(at0(),'patch');emb()})},
  domain(id,p){const d=BY[id];sel=d;mark('places');setHash(id);const who=PEOPLE.filter(q=>q.at===id),ch=STORY.filter(s=>s.at===id),pl=PLACES.filter(q=>q.d===d);
-  show(`<canvas></canvas><h2>${d.name}</h2><p class="lead">${d.text}</p>${d.sp?`<h3>What happens here</h3><p>${d.sp}</p>`:''}${after(id)}
+  show(`<canvas></canvas>${tabs(id,id)}<h2>${d.name}</h2><p class="lead">${d.text}</p>${d.sp?`<h3>What happens here</h3><p>${d.sp}</p>`:''}${after(id)}
   ${who.length?'<h3>Who you’ll meet</h3><div class="flags">'+who.map(flagBtn).join('')+'</div>':''}
   ${pl.length?'<h3>Places to find</h3>'+pl.map(q=>`<p><b>${q.name}.</b> ${q.note}</p>`).join(''):''}
   ${ch.length?'<h3>In the main story</h3><div class="row">'+ch.map(s=>`<button class="chip" data-go="chapter:${STORY.indexOf(s)}">${s.t}</button>`).join('')+'</div>':''}
@@ -238,7 +248,7 @@ const VIEW={
  cast(id){const f=CP[id];mark('films');setHash('who-'+id);const sp=f.spot;sel=sp?.at?BY[sp.at]:null;const see=f.see.filter(q=>PP[q]),dm=f.see.filter(q=>BY[q]);
   show(`<canvas class="tall"></canvas><h2>${f.name}</h2>${f.actor?`<p class="lead">Played by ${f.actor}</p>`:''}<p>${tag(f)}</p><h3>${f.status==='gone'?'What happens in Doomsday':'After Doomsday'}</h3><p>${f.now}</p>${sp?`<div class="row"><button class="chip" data-go="film:${sp.id}">${sp.name}</button></div>`:''}${scenesOf(id).length?'<h3>Scenes in Doomsday</h3>'+reelChips(scenesOf(id)):''}
   ${f.comic?`<h3>On Battleworld in the comics</h3><p>${f.comic}</p>`:''}${see.length?flags(see.map(q=>PP[q]),flagBtn):''}${dm.length?`<div class="row">${dm.map(dchip).join('')}</div>`:''}<dl><dt>The banner</dt><dd>${BANNER[id][4]}</dd></dl>${more(f.src)}`,()=>{personScene(at0(),{id,at:sp?.at||'doomstadt'});emb()});spot(sp,id)},
- film(id){const f=FP[id];mark('films');setHash(id);sel=f.at?BY[f.at]:null;show(`<canvas class="tall"></canvas><h2>${f.name}</h2><p class="lead">${f.what}</p>${f.who.length?`<h3>${f.who.length>1?'Who is here':'Who to look for'}</h3>${flags(f.who,castBtn)}${statusKey(f.who)}`:''}<h3>In the comics</h3><p>${f.diff}</p>${f.at?`<div class="row">${[f.at,...f.see||[]].map(dchip).join('')}</div><p class="nerd">The film doesn’t show where this is. I pinned it near its closest match in the comics.</p>`:''}${more(f.src)}`,()=>{scene(at0(),f.art);emb()});spot(f)},
+ film(id){const f=FP[id];mark('films');setHash(id);sel=f.at?BY[f.at]:null;show(`<canvas class="tall"></canvas>${tabs(f.at,id)}<h2>${f.name}</h2><p class="lead">${f.what}</p>${f.who.length?`<h3>${f.who.length>1?'Who is here':'Who to look for'}</h3>${flags(f.who,castBtn)}${statusKey(f.who)}`:''}<h3>In the comics</h3><p>${f.diff}</p>${f.at?`<div class="row">${[f.at,...f.see||[]].map(dchip).join('')}</div><p class="nerd">The film doesn’t show where this is. I pinned it near its closest match in the comics.</p>`:''}${more(f.src)}`,()=>{scene(at0(),f.art);emb()});spot(f)},
  reel(i){i=+i;const s=REELS[i];mark('films');sel=null;setHash('film-'+s.id);const c=STORY[s.comic];show(`<canvas class="tall"></canvas><p class="count">Doomsday, scene ${i+1} of ${REELS.length}</p><h2>${s.t}</h2><p class="lead">${s.tease}</p><p>${s.sp}</p><h3>In the comics</h3><p>${s.par}</p><div class="row"><button class="chip" data-go="chapter:${s.comic}">Chapter ${s.comic+1}: ${c.t}</button></div><h3>Who is involved</h3>${flags(s.who,castBtn)}<div class="step"><button data-go="reel:${i-1}" ${i?'':'disabled'}>Previous</button><button data-go="${i<REELS.length-1?'reel:'+(i+1):'who'}">${i<REELS.length-1?'Next scene':'Who’s where now'}</button></div>${more(['D','AC','AA'])}`,()=>{scene(at0(),s.art);emb()});if(vw>640)fly={a:{...cam},b:home(),t:performance.now()};else flyTo(W/2,H/2,fit())},
  who(){mark('films');sel=null;setHash('who');const all=FILM_PLACES.flatMap(f=>f.who);show(`<h2>Who’s where after Doomsday</h2><p>${all.length} film characters. The colored dot shows how sure their return in Avengers: Secret Wars is.</p>${statusKey(all)}${FILM_PLACES.filter(f=>f.who.length).map(f=>`<h3>${f.name}</h3><p>${f.what}</p>${flags(f.who,castBtn)}<div class="row"><button class="chip" data-go="film:${f.id}">Show on the map</button></div>`).join('')}
   <h3>Not placed yet</h3><p>Doomsday doesn’t say what happened to these heroes. Here is what they do on Battleworld in the comics.</p><div class="list">${UNPLACED.map(([n,t,k])=>{const[v,a]=k.split(':');return`<button data-go="${k}"><canvas data-${v==='person'?'b':'e'}="${a}"></canvas><span><b>${n}</b>${t}</span></button>`}).join('')}</div><p>No word on Daredevil, Valkyrie, the Eternals, Blade or the Wasp either.</p>${more(['AA','AB','C','I','AH','AO','AK','J'])}`,emb)},
@@ -255,8 +265,8 @@ const VIEW={
 function emblem(c,d){const p=d.pal;c.width=c.height=132;g=c.getContext('2d');g.lineJoin='round';g.beginPath();g.arc(66,66,62,0,7);g.fillStyle=p.c;g.fill();g.save();g.clip();if(d.wall){for(let j=0;j<4;j++)for(let i=-1;i<5;i++){g.strokeStyle=INK;g.lineWidth=4;R(p.l,i*36+(j%2)*18,50+j*22,36,22)}}else at(66,102,24,()=>LM[d.lm](p));g.restore();g.lineWidth=7;g.strokeStyle=INK;g.beginPath();g.arc(66,66,62,0,7);g.stroke()}
 const emb=()=>{$('body').querySelectorAll('[data-e]').forEach(c=>emblem(c,BY[c.dataset.e]));$('body').querySelectorAll('[data-b]').forEach(c=>{c.width=120;c.height=160;c.getContext('2d').drawImage(thumb(c.dataset.b),0,0)});$('body').querySelectorAll('[data-scene]').forEach(c=>c.offsetParent&&scene(c,c.dataset.scene))};
 // Fly to a film pin, an inset, or one banner inside an inset
-function spot(f,id){if(!f)return;if(f.at)return flyTo(BY[f.at].sx,BY[f.at].sy-60,.75);const[x,y,w,h]=f.box,q=id&&f.cells.find(c=>c.id===id);if(q)return flyTo(q.x,q.y+q.h/2,1.3);const big=vw>640,z=Math.min(1.1,(big?vw-460:vw)/w*.92,(big?vh-370:vh*.4)/h);flyTo(x+w/2,y+h/2+(big?105/z:0),z)}
-function setFilm(on){filmOn=on;try{localStorage.setItem('atlas-film',on?'1':'0')}catch{}$('film').textContent='MCU notes: '+(on?'on':'off');$('film').classList.toggle('on',on);$('film').setAttribute('aria-pressed',on);if(on)hinted();clamp();dirty=true}
+function spot(f,id){if(!f)return;if(f.at)return flyTo(BY[f.at].sx,BY[f.at].sy-(vw>640?60:10),.75);const[x,y,w,h]=f.box,q=id&&f.cells.find(c=>c.id===id);if(q)return flyTo(q.x,q.y+q.h/2,1.3);const big=vw>640,z=Math.min(1.1,(big?vw-460:vw)/w*.92,(big?vh-370:vh*.4)/h);flyTo(x+w/2,y+h/2+(big?105/z:0),z)}
+function setFilm(on){filmOn=on;try{localStorage.setItem('atlas-film',on?'1':'0')}catch{}$('film').innerHTML=`<i class="star"></i>MCU notes <span>${on?'on':'off'}</span>`;$('film').classList.toggle('on',on);$('film').setAttribute('aria-pressed',on);if(on)hinted();clamp();dirty=true}
 // Cards that only exist with MCU notes on
 const filmOnly=(v,a)=>['film','reel','who'].includes(v)||v==='person'&&!PP[a];
 // step = where the guide is (-1 when it isn't running), asking = the spoiler question is up, pending = the film card a link asked for
