@@ -284,12 +284,14 @@ function emblem(c,d){const p=d.pal;c.width=c.height=132;g=c.getContext('2d');g.l
 const emb=()=>{$('body').querySelectorAll('[data-e]').forEach(c=>emblem(c,BY[c.dataset.e]));$('body').querySelectorAll('[data-b]').forEach(c=>{c.width=120;c.height=160;c.getContext('2d').drawImage(thumb(c.dataset.b),0,0)});$('body').querySelectorAll('[data-scene]').forEach(c=>c.offsetParent&&scene(c,c.dataset.scene));$('body').querySelectorAll('[data-land]').forEach(c=>domainScene(c,BY[c.dataset.land]))};
 // Fly to a film pin, an inset, or one banner inside an inset
 function spot(f,id){if(!f)return;if(f.at)return flyTo(BY[f.at].sx,BY[f.at].sy-(vw>640?60:10),.75);const[x,y,w,h]=f.box,q=id&&f.cells.find(c=>c.id===id);if(q)return flyTo(q.x,q.y+q.h/2,1.3);const big=vw>640,z=Math.min(1.1,(big?vw-460:vw)/w*.92,(big?vh-370:vh*.4)/h);flyTo(x+w/2,y+h/2+(big?105/z:0),z)}
-function setFilm(on){filmOn=on;try{localStorage.setItem('atlas-film',on?'1':'0')}catch{}$('film').innerHTML=`<i class="star"></i>MCU notes <span>${on?'on':'off'}</span>`;$('film').classList.toggle('on',on);$('film').setAttribute('aria-pressed',on);if(on)hinted();clamp();dirty=true}
+// saidYes = the spoiler question was answered yes in this tab, so switching off and on doesn't ask again. A new tab asks once more
+let saidYes=filmOn;try{saidYes=saidYes||sessionStorage.getItem('atlas-yes')==='1'}catch{}
+function setFilm(on){filmOn=on;if(on){saidYes=true;try{sessionStorage.setItem('atlas-yes','1')}catch{}}try{localStorage.setItem('atlas-film',on?'1':'0')}catch{}$('film').innerHTML=`<i class="star"></i>MCU notes <span>${on?'on':'off'}</span>`;$('film').classList.toggle('on',on);$('film').setAttribute('aria-pressed',on);if(on)hinted();clamp();dirty=true}
 // Cards that only exist with MCU notes on
 const filmOnly=(v,a)=>['film','reel','who'].includes(v)||v==='person'&&!PP[a];
 // step = where the guide is (-1 when it isn't running), asking = the spoiler question is up, pending = the film card a link asked for
 let step=-1,asking=false,asked=false,pending=null;
-$('film').onclick=()=>{if(!filmOn)return asking&&!pending?unask():ask(pending,true);
+$('film').onclick=()=>{if(!filmOn&&saidYes&&!asking)return setFilm(true);if(!filmOn)return asking&&!pending?unask():ask(pending,true);
   setFilm(false);if(view&&!$('panel').hidden)filmOnly(view[0],view[1])?go('films'):go(...view);
   hist=hist.filter(h=>!filmOnly(h.v[0],h.v[1])&&h.v+''!==view+'');$('back').hidden=!hist.length}; // Back never leads to a card that's now hidden
 // The Thor on guard above the zoom buttons: a tour, who made this, and feedback
