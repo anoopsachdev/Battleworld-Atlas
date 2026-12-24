@@ -242,7 +242,8 @@ const VIEW={
   <p class="new">New to the map? <button data-go="guide">Show me the buttons</button></p>
   <h3>How the planet works</h3><div class="list">${[['doomstadt','One god','Doom rules from Doomstadt. Only a few people know it was ever different.'],['manhattan','Forty-one domains','Each is a piece of a dead universe, so you can meet several Spider-Men and more than one Steve Rogers.'],['doomgard','A police force of Thors','Hundreds of them, from every world, keep people inside their borders.'],['shield','A wall in the south','Behind it are zombies, killer robots and swarming insects.']].map(a=>`<button data-go="domain:${a[0]}"><canvas data-e="${a[0]}"></canvas><span><b>${a[1]}</b>${a[2]}</span></button>`).join('')}</div>
   <h3>Find someone you know</h3><p>Faces from the films, and who to look up here.</p><div class="flags">${KNOWN.map(([n,id])=>`<button data-go="person:${id}"><canvas data-b="${id}"></canvas><span>${n}</span></button>`).join('')}</div>
-  <h3>Just seen Doomsday?</h3><p>See how the film builds its own Battleworld, where it leaves everyone, and who is coming back.</p><div class="row"><button class="chip" data-go="films">The films</button></div>`,()=>{scene(at0(),'patch');emb()})},
+  <h3>Just seen Doomsday?</h3><p>See how the film builds its own Battleworld, where it leaves everyone, and who is coming back.</p><div class="row"><button class="chip" data-go="films">The films</button></div>
+  <p class="new end">This is an unofficial fan project. <button data-go="about">About this atlas</button></p>`,()=>{scene(at0(),'patch');emb()})},
  domain(id,p){const d=BY[id];sel=d;mark('places');setHash(id);const who=PEOPLE.filter(q=>q.at===id),ch=STORY.filter(s=>s.at===id),pl=PLACES.filter(q=>q.d===d);
   show(`<canvas></canvas><h2>${d.name}</h2><p class="lead">${d.text}</p>${places(id).length?after(id):''}${d.sp?`<h3>What happens here</h3><p>${d.sp}</p>`:''}${places(id).length?'':after(id)}
   ${who.length?'<h3>Who you’ll meet</h3><div class="flags">'+who.map(flagBtn).join('')+'</div>':''}
@@ -295,7 +296,7 @@ $('film').onclick=()=>{if(!filmOn)return asking&&!pending?unask():ask(pending,tr
 // The small Feedback bubble under the title
 const HB=document.querySelector('.help'),tip=on=>{$('tip').hidden=!on;HB.setAttribute('aria-expanded',on)};
 HB.onclick=()=>tip($('tip').hidden);$('tip').querySelector('[data-repo]').href=REPO;$('tip').querySelector('[data-form]').href=FORM;
-addEventListener('pointerdown',e=>{if(!e.target.closest('#tip,.help')||e.target.closest('#about'))tip(false)},true);$('about').onclick=()=>go('about');
+addEventListener('pointerdown',e=>{if(!e.target.closest('#tip,.help'))tip(false)},true);
 function go(v,a,b,back){if(v==='contribute')return tip(true);if(v==='guide'){shut();asking=asked=false;return guide(0)}
   if(!filmOn&&filmOnly(v,a))return ask([v,a]);if(asking)unask();
   // Remember the card we came from, but not every step through the chapters or film scenes
