@@ -145,7 +145,7 @@ cv.onpointermove=e=>{const p=ptr.get(e.pointerId);if(!p){cv.classList.toggle('ho
 cv.onpointerup=cv.onpointercancel=e=>{const n=ptr.size;ptr.delete(e.pointerId);pinch=0;cv.classList.remove('drag');if(n===1&&moved<7&&e.type==='pointerup'){const h=pick(e.clientX,e.clientY);if(h)h.v?go(h.v):h.film?go('film',h.film):h.who?go('person',h.who):go('domain',h.d.id,h.p)}};
 cv.addEventListener('wheel',e=>{e.preventDefault();const d=Math.max(-240,Math.min(240,e.deltaY*[1,33,400][e.deltaMode]));zoomTo(e.clientX,e.clientY,Math.exp(-d*(e.ctrlKey?.01:.0016)),Math.abs(d)<50?60:105)},{passive:false});
 cv.onkeydown=e=>{const s=90/cam.s,m={ArrowLeft:[-s,0],ArrowRight:[s,0],ArrowUp:[0,-s],ArrowDown:[0,s]}[e.key];if(m){cam.x+=m[0];cam.y+=m[1];clamp();fly=aim=null;dirty=true;e.preventDefault()}else if(e.key==='+'||e.key==='=')glide(1.3);else if(e.key==='-')glide(1/1.3)};
-addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('tip').hidden){tip(false);HB.focus()}else if(!$('hits').hidden)$('hits').hidden=true;else shut()}else if(e.key==='/'&&e.target.tagName!=='INPUT'){e.preventDefault();$('q').focus()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('tip').hidden){tip(false);HB.focus()}else if(!$('hits').hidden)$('hits').hidden=true;else if($('panel').hidden&&!$('hint').hidden)hinted();else shut()}else if(e.key==='/'&&e.target.tagName!=='INPUT'){e.preventDefault();$('q').focus()}});
 const glide=f=>zoomTo(vw/2,vh/2,f,120);$('in').onclick=()=>glide(1.5);$('out').onclick=()=>glide(1/1.5);$('home').onclick=()=>{shut();fly={a:{...cam},b:home(),t:performance.now()}};
 const jump=e=>{if(e.type==='pointermove'&&!e.buttons)return;const r=mini.getBoundingClientRect();cam.x=(e.clientX-r.left)/r.width*W;cam.y=(e.clientY-r.top)/r.height*H;clamp();fly=aim=null;dirty=true};mini.onpointerdown=mini.onpointermove=jump;
 
@@ -226,7 +226,7 @@ function emblem(c,d){const p=d.pal;c.width=c.height=132;g=c.getContext('2d');g.l
 const emb=()=>{$('body').querySelectorAll('[data-e]').forEach(c=>emblem(c,BY[c.dataset.e]));$('body').querySelectorAll('[data-b]').forEach(c=>{c.width=120;c.height=160;c.getContext('2d').drawImage(thumb(c.dataset.b),0,0)});$('body').querySelectorAll('[data-scene]').forEach(c=>c.offsetParent&&scene(c,c.dataset.scene))};
 // Fly to a film pin, an inset, or one banner inside an inset
 function spot(f,id){if(!f)return;if(f.at)return flyTo(BY[f.at].sx,BY[f.at].sy-60,.75);const[x,y,w,h]=f.box,q=id&&f.cells.find(c=>c.id===id);if(q)return flyTo(q.x,q.y+q.h/2,1.3);const big=vw>640,z=Math.min(1.1,(big?vw-460:vw)/w*.92,(big?vh-370:vh*.4)/h);flyTo(x+w/2,y+h/2+(big?105/z:0),z)}
-function setFilm(on){filmOn=on;try{localStorage.setItem('atlas-film',on?'1':'0')}catch{}$('film').textContent='MCU notes: '+(on?'on':'off');$('film').classList.toggle('on',on);$('film').setAttribute('aria-pressed',on);clamp();dirty=true}
+function setFilm(on){filmOn=on;try{localStorage.setItem('atlas-film',on?'1':'0')}catch{}$('film').textContent='MCU notes: '+(on?'on':'off');$('film').classList.toggle('on',on);$('film').setAttribute('aria-pressed',on);if(on)hinted();clamp();dirty=true}
 $('film').onclick=()=>{if(!filmOn)return go('warn');setFilm(false);if(view&&!$('panel').hidden)['film','reel','who','cast'].includes(view[0])||view[0]==='person'&&!PP[view[1]]?go('films'):go(...view)};
 let pending=null;
 // The small Feedback bubble under the title
@@ -250,5 +250,10 @@ $('hits').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const[v,
 function route(){const h=location.hash.slice(1);if(!h)return;if(BY[h])go('domain',h);else if(FP[h])go(filmOn?'film':'warn',h);else if(h.startsWith('film-')){const i=REELS.findIndex(s=>s.id===h.slice(5));if(i>=0)go('reel',i)}else if(h.startsWith('who-')&&(PP[h.slice(4)]||CP[h.slice(4)]))go('person',h.slice(4));else if(h.startsWith('story-')){const i=STORY.findIndex(s=>s.id===h.slice(6));if(i>=0)go('chapter',i)}else if(['start','story','people','places','films','who','about','contribute'].includes(h))go(h);else if(h==='dev')go('contribute')}
 settle();clearing();size();setLens('art');for(let j=0;j<Math.ceil(H*.25/TS);j++)for(let i=0;i<Math.ceil(W*.25/TS);i++)tiles.set('0/'+i+'/'+j,makeTile(0,i,j));
 const LG=document.querySelector('.logo'),glow=()=>LG.classList.add('glow');LG.onanimationend=()=>LG.classList.remove('glow');$('home').addEventListener('click',glow);{const i=new Image();i.onload=()=>setTimeout(glow,500);i.src='img/logo.png?v=1'} // glow once on every visit, when the picture is ready
-addEventListener('resize',size);addEventListener('hashchange',route);{const redo=()=>{names.clear();widths.clear();settle();dirty=true};document.fonts?.ready.then(redo);document.fonts?.addEventListener?.('loadingdone',redo)}setFilm(filmOn);route();let seen;try{seen=localStorage.getItem('atlas-seen');localStorage.setItem('atlas-seen','1')}catch{}if(!seen&&!location.hash.slice(1))go('start');requestAnimationFrame(loop);window.ATLAS_READY=true;
+addEventListener('resize',size);addEventListener('hashchange',route);{const redo=()=>{names.clear();widths.clear();settle();dirty=true};document.fonts?.ready.then(redo);document.fonts?.addEventListener?.('loadingdone',redo)}setFilm(filmOn);route();
+// The MCU notes bubble: shows until someone answers it or turns the notes on, then never again in this browser
+function hinted(){$('hint').hidden=true;try{localStorage.setItem('atlas-hint','1')}catch{}}
+try{$('hint').hidden=filmOn||localStorage.getItem('atlas-hint')==='1'}catch{}
+$('hint').onclick=e=>{const f=e.target.closest('[data-film]');if(!f)return;hinted();$('film').focus({focusVisible:false});if(f.dataset.film==='1'){setFilm(true);fly={a:{...cam},b:home(),t:performance.now()}}}; // show the whole planet, so everything new is in view
+let seen;try{seen=localStorage.getItem('atlas-seen');localStorage.setItem('atlas-seen','1')}catch{}if(!seen&&!location.hash.slice(1))go('start');requestAnimationFrame(loop);window.ATLAS_READY=true;
 }
