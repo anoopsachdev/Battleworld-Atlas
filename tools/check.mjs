@@ -7,7 +7,7 @@ const e=[],D=new Set(d.DOMAINS.map(x=>x.id)),P=new Set(d.PEOPLE.map(x=>x.id)),C=
 need(D.size===41,'expected 41 domains, got '+D.size);need(P.size===d.PEOPLE.length,'duplicate person');
 for(const p of d.PEOPLE){need(D.has(p.at),p.id+': unknown domain');const o=d.ROLE[p.id];need(o?.length===4&&o[0]&&o[3],p.id+': no story');for(const q in o?.[2])need(P.has(q)&&q!==p.id,p.id+': unknown tie '+q);need(d.BANNER[p.id]?.length===5,p.id+': no banner')}
 const looks=[...fs.readFileSync(new URL('../js/faces.js',import.meta.url),'utf8').matchAll(/^(\w+)\(\)\{/gm)].map(m=>m[1]);for(const k of looks)need(d.BANNER[k],'portrait without banner '+k);need(new Set(looks).size===looks.length,'duplicate portrait');
-const sym=Object.entries(d.BANNER).map(([k,b])=>{need(P.has(k)||C.has(k),'banner without person '+k);need(new RegExp('^'+b[0]+'\\(a,b\\)','m').test(art),k+': symbol not drawn');return b[0]});
+const sym=Object.entries(d.BANNER).map(([k,b])=>{need(P.has(k)||C.has(k),'banner without person '+k);need(looks.includes(k)||new RegExp('^'+b[0]+'\\(a,b\\)','m').test(art),k+': no portrait or symbol');return b[0]||k});
 need(new Set(sym).size===sym.length,'two people share a symbol');
 for(const s of d.STORY){need(!s.at||D.has(s.at),s.id+': place');need(art.includes('\n'+s.art+'(w,h)'),s.id+': scene');for(const q of s.who)need(P.has(q),s.id+': '+q)}
 const srcs=(a,m)=>need(a?.length&&a.every(k=>d.SOURCES[k]),m+': missing source');

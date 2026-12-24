@@ -13,7 +13,7 @@ Z:['ComingSoon: Doom’s collection','https://www.comingsoon.net/movies/news/224
 PEOPLE.push(
 {id:'starlord',name:'Star-Lord',at:'manhattan',who:'Peter Quill of Earth-616, and one of the few people alive who remembers the old universe.'},
 {id:'wanda',name:'Scarlet Witch (Wanda)',at:'monarchy-of-m',who:'Wanda Magnus, princess of a kingdom where mutants rule and her father is king.'},
-{id:'shiklah',name:'Shiklah (Mrs. Deadpool)',at:'manhattan',who:'Queen of the monsters who live under Manhattan, and Deadpool’s widow.'},
+{id:'shiklah',name:'Shiklah',at:'manhattan',who:'Queen of the monsters who live under Manhattan, and the widow of this world’s Deadpool.'},
 {id:'nomad',name:'Nomad (Ian Rogers)',at:'hydra',who:'Steve Rogers’ adopted son. He was born to the Hydra scientist Arnim Zola.'});
 const ROLE={
 doom:['When every universe died, Doom stole the power of the beings responsible and used it to join the leftovers into one planet. Then he rewrote everyone’s memory so that he had always been their god. He lives in Doomstadt with Sue Storm as his wife and Reed’s children as his own. He has the life he always believed Reed didn’t deserve, and he is terrified of losing it.','Reed gets him to admit, in a fit of rage, that Reed would have done better with the power. That is enough to lose it. Doom wakes in Latveria as a man again, with his scarred face healed.',{reed:'The one man he fears. He searched every kingdom for him.',sue:'His queen, because he rewrote her past.',strange:'His only friend, until he kills him.',molecule:'The hidden source of all his power.',tchalla:'Fights him god against god in the last battle.'},'Secret Wars #1–9'],
@@ -99,7 +99,6 @@ wanda:['Doom takes Wanda from Mount Wundagore in a scene after the VisionQuest c
 molecule:['He isn’t in the film. The closest thing to him is Wanda, whose power Doom has been using while she is frozen.',['Y']],
 maestro:['Mark Ruffalo’s Hulk is in Doom’s collection. A scene added to Avengers: Endgame Encore shows Doom taking him from an underground bunker. Some writers think he could come back as the Maestro. That is only a guess.',['Y','AM','AH']],
 logan:['The film freezes Hugh Jackman’s Wolverine in Doom’s collection, beside Deadpool. It isn’t clear if he is the Wolverine from the opening scene. In the comics an old Logan is the one who walks across the borders and sees how the whole planet works.',['Y','AH','I']],
-shiklah:['Ryan Reynolds’ Deadpool is in Doom’s collection. Doom says he picked people who were powerful, or at least interesting. The comics only give him a ghost here, but he still gets the best lines.',['Y','AH']],
 magneto:['He sets off the bomb that destroys a whole universe at the start of the film, then helps to hold up the sky at the end. His fate is left open. In the comics he has a kingdom of his own.',['C','AA']],
 namor:['He helps Sue destroy a cannon and is still fighting when the last two Earths collide. The film doesn’t say if he survived. In the comics he arrives on Battleworld with the villains.',['AA']],
 cyclops:['In the film he stays behind on his own Earth so the others can escape, and dies with it. In the comics he dies standing up to Doom.',['AA','AC']],
