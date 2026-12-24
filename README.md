@@ -1,43 +1,45 @@
 # Battleworld Atlas
 
-An unofficial, fan-made guide to Battleworld, the patchwork planet from Marvel's 2015 *Secret Wars* comics. It's made for anyone who walked out of *Avengers: Doomsday* wanting to know what that place is, who lives there and where the story could go next.
+**Every Marvel universe is gone. Doom stitched the leftovers into one planet and made himself its god. This is the map.**
 
-**[Open the atlas](https://battleworld-map.vercel.app/)**
+A nerdy, fan-made atlas of Battleworld from Marvel's 2015 *Secret Wars* comics. If you walked out of *Avengers: Doomsday* asking "wait, what is that place?", start here. You don't need to have read a single comic.
 
-![The Kingdom of Manhattan on the illustrated map, with character banners and an open card](docs/map.jpg)
+### [Explore the map](https://battleworld-map.vercel.app/)
 
-## What's in it
+Free, no sign-up, works on phones. *Doomsday* spoilers stay hidden until you turn them on. The 2015 comics are spoiled freely.
 
-- All 41 numbered domains on one illustrated map you can zoom and drag
-- A short introduction for people who have never read the comics
-- 59 comics characters: what each one does on Battleworld, how it ends, and who they cross paths with
-- The comics story in ten picture chapters
-- Optional MCU notes: *Doomsday* in nine scenes matched to the comics, 51 film characters placed on the map, and who is confirmed or reported for *Avengers: Secret Wars*
-- An original banner for every character, with a line explaining its symbols
+[![Battleworld up close: Doomstadt, the Kingdom of Manhattan and their neighbours, with character banners planted across the map](docs/map.jpg)](https://battleworld-map.vercel.app/)
 
-Comics plot points are shown openly. Film spoilers stay hidden until you turn MCU notes on.
+## Where to go first
 
-## How accurate is it?
+- **[Doomstadt](https://battleworld-map.vercel.app/#doomstadt):** where God Emperor Doom rules from
+- **[Greenland](https://battleworld-map.vercel.app/#greenland):** everyone is a Hulk, including the animals
+- **[Marville](https://battleworld-map.vercel.app/#marville):** the Avengers and the X-Men, but they're all small children
+- **[Limbo](https://battleworld-map.vercel.app/#limbo):** Manhattan, overrun by demons
+- **[Perfection](https://battleworld-map.vercel.app/#perfection):** one of three lands nobody is allowed to enter
 
-Domain names, rulers and reading lists were checked against published guides. Every film character is labelled by how solid the evidence for their return is, and guesses are marked as guesses. The map layout, borders, scenery and danger ratings are my own, not a published Marvel map. MCU notes were last checked on December 23, 2026.
+Then zoom in slowly. The big names plant their banners first, everyone else follows, then hidden towns and tiny details turn up. One brick in the big wall doesn't quite fit.
 
-## Run it
+## What's on the map
 
-There is nothing to install or build. Open `index.html`, or serve the folder:
+- **All 41 numbered domains** on one illustrated planet
+- **59 comics characters:** what each one does there, how it ends, and who they cross paths with
+- **The whole story in ten short chapters**
+- **A banner for every character,** with a line explaining its symbols
+- **Four ways to see the map:** the artwork, whose stories happen where, who rules each land, and how dangerous it is
+- **MCU notes, off by default:** *Doomsday* in nine scenes matched to the comics, 51 film characters placed on the map, and who is confirmed or only reported for *Avengers: Secret Wars*
 
-```bash
-python3 -m http.server
-```
+[![The whole planet, from Weirdworld in the north to the forbidden lands south of the Shield](docs/planet.jpg)](https://battleworld-map.vercel.app/)
 
-Check the data links after editing (needs Node):
+## Is it accurate?
 
-```bash
-node tools/check.mjs
-```
+Domain names, rulers and stories were checked against published guides and issue summaries. Film characters are labelled by how solid the evidence for their return is, and guesses are marked as guesses. MCU notes were last checked on December 23, 2026.
 
-## Help make it better
+The layout, borders, scenery and danger ratings are mine, not an official Marvel map. Think a domain is in the wrong spot, or a danger rating is an insult? Good. [Tell me](https://github.com/anoopsachdev/Battleworld-Atlas/issues/new).
 
-Know something this map doesn't? [Suggest it here](https://github.com/anoopsachdev/Battleworld-Atlas/issues/new), or make the change and open a pull request. Please include a link to where you read it.
+## Spotted a mistake?
+
+[Open an issue](https://github.com/anoopsachdev/Battleworld-Atlas/issues/new), or change it yourself and open a pull request. Corrections need a link to where you read it. Fan theories are welcome too, as long as you say they're theories.
 
 ## Fan project notice
 
@@ -45,7 +47,27 @@ This project isn't affiliated with, sponsored by or endorsed by Marvel or Disney
 
 The idea of a big explorable illustrated map was inspired by [karpathy.ai/usaciv](https://karpathy.ai/usaciv). None of its code, art or text is used.
 
-## Sources
+<details>
+<summary><b>Run it yourself</b></summary>
+
+Plain HTML, CSS and JavaScript, with nothing to install or build. Serve the folder, then open http://localhost:8000:
+
+```bash
+python3 -m http.server
+```
+
+The live site counts visits anonymously, with no cookies. Your own copy doesn't count anything.
+
+Check the data after editing (needs Node):
+
+```bash
+node tools/check.mjs
+```
+
+</details>
+
+<details>
+<summary><b>Sources</b></summary>
 
 - [The Astromech: Secret Wars explained](https://www.theastromech.com/2026/08/secret-wars-doctor-doom-reading-order-battleworld.html)
 - [EarthMapped: all 41 regions](https://earthmapped.com/battleworld-map/)
@@ -79,3 +101,5 @@ The idea of a big explorable illustrated map was inspired by [karpathy.ai/usaciv
 - [9to5Marvel: what is known about the plot](https://www.9to5marvel.com/avengers-secret-wars-plot/)
 - [LA Times: the credits scene](https://www.latimes.com/entertainment-arts/movies/story/2026-12-17/avengers-doomsday-post-credits-secret-wars-battleworld-explained)
 - [ComingSoon: Jeff’s account](https://www.comingsoon.net/movies/news/2250458-avengers-secret-wars-battleworld-hints-unexpected-marvel-character)
+
+</details>
