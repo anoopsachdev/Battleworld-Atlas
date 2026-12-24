@@ -17,7 +17,7 @@ $('body').addEventListener('scroll',()=>{const b=$('body'),h=location.hash.slice
 const moved=()=>note('explored the map');$('map').addEventListener('wheel',moved,{passive:true});$('map').addEventListener('pointermove',e=>{if(e.buttons)moved()},{passive:true});$('in').addEventListener('click',moved);
 addEventListener('click',e=>{const t=e.target;if(t.closest('[data-film="1"]'))note('turned on MCU notes');const l=t.closest('[data-l]');if(l)note('map view',{view:l.textContent},'view '+l.dataset.l);if(t.closest('#tip [data-form]'))note('opened feedback form');
  // 7. Search: which result they picked
- const r=t.closest('[data-h]');if(r)note('search',{picked:r.firstChild.textContent},'pick '+r.dataset.h)},true);
+ const r=t.closest('[data-h]');if(r)note('search',{picked:(r.querySelector('b')||r).textContent},'pick '+r.dataset.h)},true);
 // 8. Search: what they looked for and didn't find, so it can be added. Skips anything that looks personal
 let wait;$('q').addEventListener('input',()=>{clearTimeout(wait);wait=setTimeout(()=>{const q=$('q').value.trim().toLowerCase();if(q.length>2&&q.length<31&&!/@|\d{5}|https?:/.test(q)&&!$('hits').hidden&&!$('hits').querySelector('[data-h]'))note('search found nothing',{typed:q},'none '+q)},1500)});
 const load=()=>{const s=document.createElement('script');s.async=true;s.dataset.optional='';s.dataset.websiteId=VISITS_ID;s.dataset.beforeSend='visitPage';s.dataset.domains=location.hostname;s.src='https://cloud.umami.is/script.js';s.onload=()=>queue.splice(0).forEach(q=>window.umami?.track(...q));document.head.appendChild(s)};
