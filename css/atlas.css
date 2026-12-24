@@ -20,7 +20,7 @@ h1 small{display:block;font:500 13px/1.3 Barlow,sans-serif}
 #hits span{display:block;font-size:13px;opacity:.75}
 nav{display:flex}nav button,#lens button{height:44px;padding:0 13px;border:3px solid var(--ink);margin-left:-3px;background:#fff;font-weight:600}
 nav button:hover,#lens button:hover{background:#ffeeb0}nav button.on,#lens button.on{background:var(--ink);color:#fff}
-#tools{position:fixed;right:16px;bottom:16px;max-width:calc(100vw - 340px);/* stop before the minimap */display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}#key{max-width:min(100%,640px)}#tools::before{content:'';flex-basis:100%;order:-1}
+#tools{position:fixed;right:16px;bottom:16px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}#key{max-width:min(100%,640px)}#tools::before{content:'';flex-basis:100%;order:-1}
 #lens{display:flex}#key{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 14px;background:#fff;border:3px solid var(--ink);padding:5px 12px;font-size:14px;order:-1}#key:empty{display:none}
 #key i{display:inline-block;width:13px;height:13px;border:2px solid var(--ink);margin-right:6px;vertical-align:-1px}
 #zoom{position:fixed;left:16px;bottom:228px;display:grid}#zoom button{width:44px;height:44px;border:3px solid var(--ink);background:#fff;font:900 26px/1 "Londrina Solid",sans-serif;margin-top:-3px}
@@ -45,9 +45,9 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 14px;margin:14p
 .list{display:grid;gap:0;border-top:2px solid var(--ink)}.list button{display:flex;gap:12px;align-items:center;min-height:52px;padding:8px 6px;border:0;border-bottom:2px solid var(--ink);background:none;text-align:left}.list button:hover{background:#ffeeb0}.list b{display:block}.list span{font-size:14px;line-height:1.35}.list canvas{flex:none;width:44px;height:44px}
 .step{display:flex;justify-content:space-between;gap:10px;margin-top:18px!important}.step button{min-height:44px;padding:0 16px;border:3px solid var(--ink);background:var(--sun);font-weight:700}.step button:disabled{opacity:.35;cursor:default}
 .src{font-size:14px;margin-top:18px}details.src a{display:block;margin-top:5px}summary{cursor:pointer;min-height:32px}a{color:#8f1a16}
-@media(max-width:1020px){header{flex-wrap:wrap;gap:8px 12px}#find{max-width:none}nav{order:3;width:100%}nav button{flex:1;padding:0 4px}#panel{top:138px;width:360px}#mini{width:190px;height:130px}#tools{max-width:calc(100vw - 238px)}#zoom{bottom:158px}}
+@media(max-width:1020px){header{flex-wrap:wrap;gap:8px 12px}#find{max-width:none}nav{order:3;width:100%}nav button{flex:1;padding:0 4px}#panel{top:138px;width:360px}#mini{width:190px;height:130px}#zoom{bottom:158px}}
 @media(max-width:640px){header{padding:8px 10px}h1{font-size:23px}h1 small{display:none}#q{padding:0 9px}nav button{font-size:14px;padding:0 1px}
-#mini{display:none}#zoom,body.far #zoom{left:10px;bottom:76px}#tools{left:10px;right:10px;bottom:10px;max-width:none;align-items:stretch}#lens button{flex:1;padding:0 2px;font-size:14px}#key{justify-content:flex-start;font-size:13px;margin-left:56px}
+#mini{display:none}#zoom,body.far #zoom{left:10px;bottom:76px}#tools{left:10px;right:10px;bottom:10px;align-items:stretch}#lens button{flex:1;padding:0 2px;font-size:14px}#key{justify-content:flex-start;font-size:13px;margin-left:56px}
 #panel{top:auto;left:0;right:0;bottom:0;width:auto;height:58%;border-width:4px 0 0;box-shadow:none}#body>canvas{height:120px}#body>canvas.tall{height:200px}#lens{width:100%}#film{margin-left:auto}#tools::before{display:none}}
 
 .tag{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;white-space:nowrap}.tag i,.flags small i{flex:none;width:11px;height:11px;border:2px solid var(--ink);border-radius:50%}
@@ -74,3 +74,12 @@ h1{position:relative;padding-left:56px}.logo{position:absolute;left:0;top:50%;wi
 #hint.ask{animation-delay:0s;transition:none;z-index:4;outline:0}
 #panel:not([hidden])~#hint:not(.ask),header:has(#hits:not([hidden]),#tip:not([hidden]))~#hint{display:none}@keyframes hint{from{opacity:0;visibility:hidden}to{opacity:1;visibility:visible}}
 @media(max-width:640px){#hint button{height:40px}}@media(prefers-reduced-motion:reduce){#hint{transition:none}}
+/* legend: a small tidy grid beside the MCU notes button. With less room it gets narrower and taller, and the minimap shrinks, so the two never meet */
+@media(min-width:641px){#key:not(:empty){display:grid;grid-auto-flow:column;grid-template-rows:repeat(var(--rows,2),auto);justify-content:start;gap:0 12px;padding:2px 9px;font-size:12.5px;line-height:17px;white-space:nowrap}#key i{width:11px;height:11px;margin-right:5px}}
+@media(min-width:1021px){#tools{flex-wrap:nowrap;align-items:flex-end}#tools::before{display:none}}
+@media(min-width:1021px) and (max-width:1399px){#key{--rows:3}}
+@media(min-width:1021px) and (max-width:1279px){#key{--rows:4}#mini{width:190px;height:130px}#zoom{bottom:158px}}
+@media(min-width:1021px) and (max-width:1079px){#lens button,#film{padding:0 8px;font-size:14px}}
+@media(min-width:641px) and (max-width:1020px){#key{order:-2}#tools::before{margin-top:-8px}}
+@media(min-width:641px) and (max-width:919px){#key{--rows:3}}
+@media(min-width:641px) and (max-width:767px){#key{--rows:4}#mini{width:120px;height:82px}#zoom{bottom:110px}#lens button,#film{padding:0 8px;font-size:14px}}
