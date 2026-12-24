@@ -239,9 +239,10 @@ console.log('Know something that should be on this map? Add it here: '+REPO);
 const VIEW={
  start(){mark('start');sel=null;setHash('start');show(`<canvas class="tall"></canvas><h2>What is Battleworld?</h2><p class="lead">Every universe died. Doctor Doom saved the scraps, joined them into one planet, and told everyone he had always been their god.</p><p>That is the 2015 comic Secret Wars, and the next Avengers film shares its name. This map shows who lives there, what they do, and how it all falls apart.</p>
   <div class="step"><button data-go="chapter:0">Read the story</button><button data-go="people">Meet everyone</button></div>
+  
   <h3>How the planet works</h3><div class="list">${[['doomstadt','One god','Doom rules from Doomstadt. Only a few people know it was ever different.'],['manhattan','Forty-one domains','Each is a piece of a dead universe, so you can meet several Spider-Men and more than one Steve Rogers.'],['doomgard','A police force of Thors','Hundreds of them, from every world, keep people inside their borders.'],['shield','A wall in the south','Behind it are zombies, killer robots and swarming insects.']].map(a=>`<button data-go="domain:${a[0]}"><canvas data-e="${a[0]}"></canvas><span><b>${a[1]}</b>${a[2]}</span></button>`).join('')}</div>
   <h3>Find someone you know</h3><p>Faces from the films, and who to look up here.</p><div class="flags">${KNOWN.map(([n,id])=>`<button data-go="person:${id}"><canvas data-b="${id}"></canvas><span>${n}</span></button>`).join('')}</div>
-  <h3>Just seen Doomsday?</h3><p>See how the film builds its own Battleworld, where it leaves everyone, and who is coming back.</p><div class="row"><button class="chip" data-go="films">The films</button><button class="chip" data-go="guide">Show me the buttons</button><button class="chip" data-go="about">About this atlas</button></div>`,()=>{scene(at0(),'patch');emb()})},
+  <h3>Just seen Doomsday?</h3><p>See how the film builds its own Battleworld, where it leaves everyone, and who is coming back.</p><div class="row"><button class="chip" data-go="films">The films</button></div>`,()=>{scene(at0(),'patch');emb()})},
  domain(id,p){const d=BY[id];sel=d;mark('places');setHash(id);const who=PEOPLE.filter(q=>q.at===id),ch=STORY.filter(s=>s.at===id),pl=PLACES.filter(q=>q.d===d);
   show(`<canvas></canvas><h2>${d.name}</h2><p class="lead">${d.text}</p>${places(id).length?after(id):''}${d.sp?`<h3>What happens here</h3><p>${d.sp}</p>`:''}${places(id).length?'':after(id)}
   ${who.length?'<h3>Who you’ll meet</h3><div class="flags">'+who.map(flagBtn).join('')+'</div>':''}
@@ -291,9 +292,9 @@ let step=-1,asking=false,asked=false,pending=null;
 $('film').onclick=()=>{if(!filmOn)return asking&&!pending?unask():ask(pending,true);
   setFilm(false);if(view&&!$('panel').hidden)filmOnly(view[0],view[1])?go('films'):go(...view);
   hist=hist.filter(h=>!filmOnly(h.v[0],h.v[1])&&h.v+''!==view+'');$('back').hidden=!hist.length}; // Back never leads to a card that's now hidden
-// The small Feedback bubble under the title
+// The Thor on guard above the zoom buttons: a tour, who made this, and feedback
 const HB=document.querySelector('.help'),tip=on=>{$('tip').hidden=!on;HB.setAttribute('aria-expanded',on)};
-HB.onclick=()=>tip($('tip').hidden);$('tip').querySelector('[data-repo]').href=REPO;$('tip').querySelector('[data-form]').href=FORM;
+HB.onclick=()=>tip($('tip').hidden);$('tip').onclick=e=>{const b=e.target.closest('button,a');if(!b)return;tip(false);if(b.dataset.ask)go(b.dataset.ask)};$('tip').querySelector('[data-form]').href=FORM;
 addEventListener('pointerdown',e=>{if(!e.target.closest('#tip,.help'))tip(false)},true);
 function go(v,a,b,back){if(v==='contribute')return tip(true);if(v==='guide'){shut();asking=asked=false;return guide(0)}
   if(!filmOn&&filmOnly(v,a))return ask([v,a]);if(asking)unask();

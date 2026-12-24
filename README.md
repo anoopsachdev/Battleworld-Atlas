@@ -29,7 +29,7 @@ Then zoom in slowly. The big names plant their banners first, everyone else foll
 - **Four ways to see the map:** the artwork, whose stories happen where, who rules each land, and how dangerous it is
 - **MCU notes, off by default:** *Doomsday* in nine scenes matched to the comics, 52 film characters placed on the map, and who is confirmed or only reported for *Avengers: Secret Wars*
 
-[![The whole planet, from Weirdworld in the north to the forbidden lands south of the Shield](docs/planet.jpg)](https://battleworld-map.vercel.app/)
+[![The whole planet, from Weirdworld in the north to the forbidden lands south of the Shield, with a Thor on guard offering a tour](docs/planet.jpg)](https://battleworld-map.vercel.app/)
 
 ## Is it accurate?
 
