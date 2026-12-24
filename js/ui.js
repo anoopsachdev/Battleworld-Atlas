@@ -45,19 +45,22 @@ function drawTiles(){
   return miss;
 }
 const lensOf=d=>lens==='family'?FAM[d.fam]:lens==='rule'?RULE[d.rule]:DANGER[d.danger];
-// Outlined names are slow to draw, so each is drawn once per size step and that picture is scaled to fit in between
-function text(s,x,y,px,fill='#fff',w=900){const n=Math.ceil(Math.log(px*dpr)/.14-1e-6),id=s+fill+w+n;let c=names.get(id);
-  if(!c){const p=Math.exp(n*.14),font=`${w} ${p}px "Londrina Solid",Impact,sans-serif`,o=Math.max(3.5*dpr,p*.24);c=document.createElement('canvas');let q=c.getContext('2d');q.font=font;c.width=Math.ceil(q.measureText(s).width+o*2+4);c.height=Math.ceil(p*1.5+o*2);q=c.getContext('2d');
-    q.font=font;q.textAlign='center';q.textBaseline='middle';q.lineJoin='round';q.lineWidth=o;q.strokeStyle=INK;q.strokeText(s,c.width/2,c.height/2);q.fillStyle=fill;q.fillText(s,c.width/2,c.height/2);c.p=p;names.set(id,c);if(names.size>900)names.delete(names.keys().next().value)}
+// Outlined names are slow to draw, so each is drawn once per size step and that picture is scaled to fit in between. Film names get a red ring inside the ink
+function text(s,x,y,px,fill='#fff',w=900,film){const n=Math.ceil(Math.log(px*dpr)/.14-1e-6),id=s+fill+w+n+!!film;let c=names.get(id);
+  if(!c){const p=Math.exp(n*.14),font=`${w} ${p}px "Londrina Solid",Impact,sans-serif`,o=Math.max(3.5*dpr,p*.24)*(film?1.75:1);c=document.createElement('canvas');let q=c.getContext('2d');q.font=font;c.width=Math.ceil(q.measureText(s).width+o*2+4);c.height=Math.ceil(p*1.5+o*2);q=c.getContext('2d');
+    q.font=font;q.textAlign='center';q.textBaseline='middle';q.lineJoin='round';q.lineWidth=o;q.strokeStyle=INK;q.strokeText(s,c.width/2,c.height/2);if(film){q.lineWidth=o*.62;q.strokeStyle='#d92f2a';q.strokeText(s,c.width/2,c.height/2)}q.fillStyle=fill;q.fillText(s,c.width/2,c.height/2);c.p=p;names.set(id,c);if(names.size>900)names.delete(names.keys().next().value)}
   const k=px/c.p;cx.drawImage(c,x-c.width*k/2,y-c.height*k/2,c.width*k,c.height*k)}
 // Name widths, measured once and scaled
 const widths=new Map(),wide=(t,w)=>{let v=widths.get(w+t);if(!v){cx.font=`${w} 100px "Londrina Solid",Impact,sans-serif`;v=cx.measureText(t).width/100;widths.set(w+t,v)}return v};
 // A land's name, on two lines if it's long, moved up or down if something is in the way
-function landName(d,s,x,y,hit){const px=Math.max(13,Math.min(38,54*s+(d.id==='doomstadt'?4:0)));let ls=[d.name],m=wide(d.name,900);
-  if(m>5.6&&d.name.includes(' ')&&!d.wall){const q=d.name.split(' ');let best=1e9;for(let i=1;i<q.length;i++){const a=q.slice(0,i).join(' '),b=q.slice(i).join(' '),v=Math.max(wide(a,900),wide(b,900));if(v<best){best=v;ls=[a,b]}}m=best}
-  for(const o of[0,-px*1.3,px*1.2,-px*2.6]){const r=[x-m*px/2-4,y+o-px*.5*ls.length,x+m*px/2+4,y+o+px*.5*ls.length];if(!hit(r))return{r,px,ls,o}}}
+function landName(d,s,x,y,hit,name=d.name){const film=name!==d.name,px=Math.max(13,Math.min(38,54*s+(d.id==='doomstadt'?4:0)));let ls=[name],m=wide(name,900);
+  if(m>5.6&&name.includes(' ')&&!d.wall){const q=name.split(' ');let best=1e9;for(let i=1;i<q.length;i++){const a=q.slice(0,i).join(' '),b=q.slice(i).join(' '),v=Math.max(wide(a,900),wide(b,900));if(v<best){best=v;ls=[a,b]}}m=best}
+  const t=px*(film?.45:.5)*ls.length;for(const o of[0,-px*1.3,px*1.2,-px*2.6]){const r=[x-m*px/2-4,y+o-t,x+m*px/2+4,y+o+t];if(!hit(r))return{r,px,ls,o}}}
 const landAt=d=>d.wall?[2420,2508]:[d.sx,d.sy+86],crosses=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
 const LANDS=[...DOMAINS].sort((a,b)=>(b.id==='doomstadt')-(a.id==='doomstadt')||(b.wall||0)-(a.wall||0)||b.bb[2]-b.bb[0]-(a.bb[2]-a.bb[0]));
+// With MCU notes on, a land the film uses goes by its film name. Those find room first, the ones the film places by name before the guesses
+const LIT=new Map();for(const f of FILM_PLACES)if(f.at)LIT.set(BY[f.at],[...LIT.get(BY[f.at])||[],f]);
+const lit=d=>filmOn&&LIT.get(d),filmName=l=>l[0].name+(l[0].guess?'?':'')+(l[1]?' +'+(l.length-1):''),LITFIRST=[...LANDS].sort((a,b)=>{const v=d=>LIT.has(d)?LIT.get(d)[0].guess?1:2:0;return v(b)-v(a)});
 // A banner with its name under it, and a place's dot with its name
 const flagH=s=>Math.max(36,Math.min(150,76*s)),tagP=s=>Math.max(12,Math.min(22,13*s)),dotR=s=>Math.min(11,5+s*4),dotP=s=>Math.min(21,12+s*6);
 const flagOnly=(q,s,x,y)=>{const h=flagH(s),w=h*.375;return[x-w,y-h,x+w,y+4]};
@@ -78,9 +81,12 @@ function clearing(){for(const[grid,tall]of[[MIDS,1],[TINIES,0]])for(const[k,l]of
 // How close the reader is, counted from the whole-planet view, so big screens also start with a clean overview
 const near1=s=>s*Math.min(1,.205/fit());
 function drawLabels(){
-  labels=[];const used=[];drawFilm(used);const s=cam.s,hit=r=>used.some(u=>crosses(r,u));cx.textAlign='center';cx.textBaseline='middle';
-  for(const d of sel?[sel,...LANDS.filter(d=>d!==sel)]:LANDS){const[x,y]=S2(...landAt(d));if(x<-200||x>vw+200||y<-160||y>vh+160)continue;const n=landName(d,s,x,y,hit);if(!n)continue;
-    used.push(n.r);n.ls.forEach((l,i)=>text(l,x,y+n.o+(i-(n.ls.length-1)/2)*n.px*.95,n.px,d===sel?'#ffd23f':'#fff'));labels.push({r:n.r,d})}
+  labels=[];const used=[];cx.textAlign='center';cx.textBaseline='middle';if(filmOn)for(const f of BOXES)drawGroup(f,used);const s=cam.s,hit=r=>used.some(u=>crosses(r,u)),all=filmOn?LITFIRST:LANDS,quiet=filmOn&&lens==='art'?1-.28*veiled(s):1;
+  for(const d of sel?[sel,...all.filter(d=>d!==sel)]:all){const[x,y]=S2(...landAt(d));if(x<-200||x>vw+200||y<-160||y>vh+160)continue;const l=lit(d),n=landName(d,s,x,y,hit,l?filmName(l):d.name);if(!n)continue;
+    used.push(n.r);cx.globalAlpha=l||d===sel?1:quiet;n.ls.forEach((q,i)=>text(q,x,y+n.o+(i-(n.ls.length-1)/2)*n.px*.95,n.px,d===sel?'#ffd23f':'#fff',900,l));cx.globalAlpha=1;
+    // Closer in, its comics name shows underneath
+    const k=l?part(s,.26,.32):0;if(k){const px=Math.max(12,n.px*.52),v=n.r[3]+px*.5,w=wide(d.name,400)*px/2+3,r=[x-w,v-px*.4,x+w,v+px*.6];cx.globalAlpha=k;text(d.name,x,v,px,'#fff',400);cx.globalAlpha=1;used.push(r);labels.push({r,d})}
+    labels.push(l&&!l[1]?{r:n.r,film:l[0].id}:{r:n.r,d})}
   const z=near1(s);
   const hung=[];if(z>.235)for(const q of RANKED){const f=grown(z,Math.max(q.up,near1(q.from)),.06);if(!f)continue;const[x,y]=S2(q.mx,q.my),t=flagBox(q,s,x,y),b=flagOnly(q,s,x,y);if(t[0]>vw||t[2]<0||t[1]>vh||t[3]<0||s<.62&&hit(b))continue;
     const h=flagH(s)*f,w=h*.75;cx.fillStyle='rgba(27,20,32,.3)';cx.beginPath();cx.ellipse(x+w*.12,y+3,w*.4,h*.06,0,0,7);cx.fill();cx.fillStyle='#6b4630';cx.fillRect(x-2,y-h*.9,4,h*.92);cx.drawImage(thumb(q.id),x-w/2,y-h,w,h);hung.push({q,x,y,b,t})}
@@ -94,23 +100,38 @@ function drawLabels(){
 // A loose brick in the Shield, for developers who zoom right in 
 const BRICK={x:3392,w:24,h:12};BRICK.y=wallY(BRICK.x)-24;
 function drawBrick(){const s=cam.s;if(s<1.8)return;const[x,y]=S2(BRICK.x,BRICK.y),w=BRICK.w*s,h=BRICK.h*s;if(x<-w||x>vw+w||y<-h||y>vh+h)return;cx.save();cx.translate(x,y);cx.rotate(-.07);cx.lineWidth=Math.max(2,1.6*s);cx.strokeStyle=INK;cx.lineJoin='round';cx.fillStyle='#b3a688';cx.fillRect(-w/2,-h/2,w,h);cx.strokeRect(-w/2,-h/2,w,h);cx.fillStyle='#4a3f38';cx.font=`700 ${h*.72}px ui-monospace,Menlo,monospace`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText('</>',0,h*.04);cx.restore();const p=Math.max(0,22-h/2);labels.push({r:[x-w/2-4,y-h/2-p,x+w/2+4,y+h/2+p],v:'contribute'})}
-// Film pins and insets: only drawn once the reader has turned MCU notes on
-const cells=f=>{const[x,y,w,h,n]=f.box,rows=Math.ceil(f.who.length/n),cw=(w-16)/n,ch=(h-58)/rows,bh=Math.min(ch-26,(cw-10)/.75);return f.who.map((id,i)=>{const j=Math.floor(i/n),k=j===rows-1?f.who.length-j*n:n;return{id,x:x+w/2+(i%n-(k-1)/2)*cw,y:y+52+j*ch,w:bh*.75,h:bh}})};
-FILM_PLACES.forEach(f=>{if(f.box)f.cells=cells(f)});
-function drawInset(f,used){const[x,y,w,h]=f.box,s=cam.s,[a,b]=S2(x,y),c=w*s,d=h*s;if(a>vw||b>vh||a+c<0||b+d<0)return;const lw=Math.max(2.5,6*s),hd=46*s;
-  cx.fillStyle='rgba(27,20,32,.35)';cx.fillRect(a+lw*1.6,b+lw*1.6,c,d);cx.fillStyle='#fff3c4';cx.fillRect(a,b,c,d);cx.fillStyle='#d92f2a';cx.fillRect(a,b,c,hd);cx.lineWidth=lw;cx.strokeStyle=INK;cx.lineJoin='miter';cx.strokeRect(a,b,c,d);cx.beginPath();cx.moveTo(a,b+hd);cx.lineTo(a+c,b+hd);cx.stroke();
-  const r=[a,b,a+c,b+d];used.push(r);labels.push({r,film:f.id});cx.fillStyle='#fff';cx.font=`900 ${32*s}px "Londrina Solid",Impact,sans-serif`;if(s>.3)cx.fillText(f.name,a+c/2,b+hd*.54);
-  for(const q of f.cells){const[u,v]=S2(q.x,q.y),m=q.w*s,n=q.h*s;cx.drawImage(thumb(q.id),u-m/2,v,m,n);if(s>.45){labels.push({r:[u-m/2,v,u+m/2,v+n+20*s],who:q.id});const px=15*s;if(px>8.5){cx.font=`400 ${px}px "Londrina Solid",sans-serif`;cx.fillStyle=INK;cx.fillText(face(q.id).name.replace(/ \(.*|,.*/,''),u,v+n+12*s)}}}
-  if(s<=.3){const px=Math.max(13,Math.min(18,c/9));text(f.name,a+c/2,b+d/2,px)}}
-function drawFilm(used){if(!filmOn)return;cx.textAlign='center';cx.textBaseline='middle';
-  const v=FP['f-vault'].box,[p,q]=S2(v[0]+v[2],v[1]+60),[e,k]=S2(BY.doomstadt.sx,BY.doomstadt.sy);cx.save();cx.setLineDash([9,10]);cx.lineCap='round';for(const[l,c,o]of[[4.6,INK,.35],[2.8,'#ffd23f',.9]]){cx.globalAlpha=o;cx.lineWidth=l;cx.strokeStyle=c;cx.beginPath();cx.moveTo(p,q);cx.quadraticCurveTo(p+(e-p)*.55,q,e,k);cx.stroke()}cx.restore();
-  for(const f of FILM_PLACES){if(f.box){drawInset(f,used);continue}const d=BY[f.at],[x,y]=S2(d.sx,d.sy-150),px=Math.max(vw>640?15:10.5,Math.min(26,(vw>640?40:62)*cam.s));cx.font=`900 ${px}px "Londrina Solid",Impact,sans-serif`;const m=cx.measureText(f.name).width+px*1.3,k=.5+((f.lean||.5)-.5)*Math.max(0,Math.min(1,(.2-cam.s)/.06)),b=[x-m*k,y-px*.9,x+m*(1-k),y+px*.9];
-  cx.lineJoin='round';cx.lineWidth=3.5;cx.strokeStyle=INK;cx.fillStyle='#d92f2a';cx.beginPath();cx.moveTo(b[0],b[1]);cx.lineTo(b[2],b[1]);cx.lineTo(b[2],b[3]);cx.lineTo(x+9,b[3]);cx.lineTo(x,b[3]+15);cx.lineTo(x-9,b[3]);cx.lineTo(b[0],b[3]);cx.closePath();cx.stroke();cx.fill();cx.fillStyle='#fff';cx.fillText(f.name,(b[0]+b[2])/2,y+1);used.push([b[0],b[1],b[2],b[3]+12]);labels.push({r:b,film:f.id})}}
+// MCU notes on the map: lands the film uses stay bright inside a red border, dashed where the place is a guess, and the rest dim until you zoom in
+const part=(v,a,b)=>Math.max(0,Math.min(1,(v-a)/(b-a))),veiled=s=>1-part(s/fit(),1.3,3.5),REST=new Path2D;for(const d of DOMAINS)if(!LIT.has(d))REST.addPath(d.path);
+function drawLit(){const s=cam.s,w=1.6+1.6*part(s,.1,.6);if(lens==='art'&&veiled(s)){cx.globalAlpha=.45*veiled(s);cx.fillStyle='#231c3a';cx.fill(REST);cx.globalAlpha=1}
+  cx.lineJoin='round';cx.lineCap='butt';for(const[d,[f]]of[...LIT].sort((a,b)=>!!b[1][0].guess-!!a[1][0].guess)){const[a,b]=S2(d.bb[0],d.bb[1]),[c,e]=S2(d.bb[2],d.bb[3]);if(a>vw+20||b>vh+20||c<-20||e<-20)continue;
+    cx.strokeStyle=INK;cx.lineWidth=(w+2.4)/s;cx.stroke(d.path);if(f.guess)cx.setLineDash([6/s,4.5/s]);cx.strokeStyle='#d92f2a';cx.lineWidth=w/s;cx.stroke(d.path);cx.setLineDash([])}}
+// Groups of people wait in the sea: a name with a small red flag from far away, everyone's flag closer in. On small phones the vault's name sits higher, clear of the zoom buttons
+const BOXES=FILM_PLACES.filter(f=>f.box),cells=f=>{const[x,y,w,h,n]=f.box,rows=Math.ceil(f.who.length/n),cw=(w-16)/n,ch=(h-58)/rows,bh=Math.min(ch-26,(cw-10)/.75);return f.who.map((id,i)=>{const j=Math.floor(i/n),k=j===rows-1?f.who.length-j*n:n;return{id,x:x+w/2+(i%n-(k-1)/2)*cw,y:y+52+j*ch,w:bh*.75,h:bh}})};
+BOXES.forEach(f=>f.cells=cells(f));
+// Each group sits on its own ground, drawn in map units: [flag color, how to draw it]
+const crack=[[.7,0],[.635,.11],[.66,.15],[.556,.25],[.556,.84],[.535,.9],[.56,1]],ring=(fill,line,w)=>{cx.fillStyle=fill;cx.fill();cx.lineWidth=w;cx.strokeStyle=line;cx.stroke()};
+const GROUND={
+'f-vault':['#8fe0ea',(w,h,f)=>{ // frozen: glass with a sheen, and a cold tube behind everyone
+  cx.beginPath();cx.roundRect(0,0,w,h,16);ring('rgba(178,232,240,.62)',INK,6);cx.save();cx.clip();cx.fillStyle='rgba(255,255,255,.3)';for(const[a,b]of[[.1,.13],[.27,.04],[.72,.09]]){cx.beginPath();cx.moveTo(w*a+150,0);cx.lineTo(w*(a+b)+150,0);cx.lineTo(w*(a+b)-150,h);cx.lineTo(w*a-150,h);cx.fill()}cx.restore();
+  for(const q of f.cells){cx.beginPath();cx.roundRect(q.x-f.box[0]-q.w/2-8,q.y-f.box[1]-7,q.w+16,q.h+13,26);ring('#d8fbf6','#3f8f9c',3)}}],
+'f-lost':['#e0533d',(w,h)=>{ // two worlds that hit each other, under a red sky
+  for(const[g,c]of[[-1,'#8d2a35'],[1,'#b0432f']]){cx.beginPath();cx.moveTo(g<0?0:w,g*7);for(const[x,y]of crack)cx.lineTo(w*x+g*5,h*y+g*7);cx.lineTo(g<0?0:w,h+g*7);cx.closePath();ring(c,INK,6)}}],
+'f-fallen':['#9b95a8',(w,h)=>{ // a memorial stone
+  cx.beginPath();cx.moveTo(0,h);cx.lineTo(0,46);cx.quadraticCurveTo(0,0,60,-4);cx.quadraticCurveTo(w/2,-44,w-60,-4);cx.quadraticCurveTo(w,0,w,46);cx.lineTo(w,h);cx.closePath();ring('#3a3644',INK,6);
+  cx.beginPath();cx.moveTo(13,h-13);cx.lineTo(13,50);cx.quadraticCurveTo(13,12,64,8);cx.quadraticCurveTo(w/2,-30,w-64,8);cx.quadraticCurveTo(w-13,12,w-13,50);cx.lineTo(w-13,h-13);cx.closePath();cx.lineWidth=2.5;cx.strokeStyle='#8a8496';cx.stroke()}],
+'f-next':['#fff3c4',(w,h)=>{ // not filled in yet
+  cx.beginPath();cx.roundRect(0,0,w,h,16);cx.fillStyle='rgba(255,255,255,.12)';cx.fill();cx.setLineDash([20,13]);cx.lineWidth=9;cx.strokeStyle=INK;cx.stroke();cx.lineWidth=4.5;cx.strokeStyle='#fff3c4';cx.stroke();cx.setLineDash([])}]};
+function drawGroup(f,used){const s=cam.s,[x,y,w,h]=f.box,[X,Y]=S2(0,0),k=part(s,.3,.36),px=Math.max(13,Math.min(38,34*s)),n=wide(f.name,900)*px+px*1.1,l=Math.max(X+4,Math.min(X+W*s-n-4,X+(x+w/2)*s-n/2)),far=Y+(y<99?y+30:y+h/2*(x<99?part(s,.06,.16):1))*s,v=far+(Y+(y+26)*s-far)*k,b=[X+x*s,Y+y*s,X+(x+w)*s,Y+(y+h)*s];if(Math.min(b[0],l)>vw||Math.max(b[2],l+n)<0||b[1]>vh||b[3]<0)return;
+  const[flag,ground]=GROUND[f.id];if(k){cx.save();cx.globalAlpha=k;cx.translate(b[0],b[1]);cx.scale(s,s);cx.lineJoin='round';ground(w,h,f);cx.restore()}
+  cx.beginPath();for(const[i,j]of[[-1,-.5],[1,-.5],[1,.5],[0,.18],[-1,.5]])cx.lineTo(l+px*(.35+i*.3),v+j*px);cx.closePath();cx.lineJoin='round';cx.lineWidth=3.5;cx.strokeStyle=INK;cx.stroke();cx.fillStyle=flag;cx.fill();text(f.name,l+px*.4+n/2,v,px,'#fff',900,true);
+  const r=k?b:[l,v-px*.7,l+n,v+px*.7];used.push(r);labels.push({r,film:f.id});
+  if(k)for(const q of f.cells){const[u,v]=S2(q.x,q.y),m=q.w*s,n=q.h*s;cx.globalAlpha=k;cx.drawImage(thumb(q.id),u-m/2,v,m,n);cx.globalAlpha=1;if(s>.45){labels.push({r:[u-m/2,v,u+m/2,v+n+20*s],who:q.id});const px=15*s;if(px>8.5)text(face(q.id).name.replace(/ \(.*|,.*/,''),u,v+n+12*s,px,'#fff',400)}}}
 function draw(now){
   cx.setTransform(dpr,0,0,dpr,0,0);cx.fillStyle=SEA;cx.fillRect(0,0,vw,vh);
   let miss=drawTiles();const t=still.matches?0:now/1000;if(lens==='art')drawTiny(cx,cam.s,near1(cam.s),dpr,...W2(0,0),...W2(vw,vh),S2);if(lens==='art'&&drawMids(cx,cam.s,near1(cam.s),dpr,...W2(0,0),...W2(vw,vh),S2,still.matches,now))miss=true;
   cx.save();cx.translate(vw/2,vh/2);cx.scale(cam.s,cam.s);cx.translate(-cam.x,-cam.y);
   if(lens!=='art')for(const d of DOMAINS){cx.globalAlpha=.72;cx.fillStyle=lensOf(d)[1];cx.fill(d.path);cx.globalAlpha=1;cx.lineWidth=7;cx.strokeStyle=INK;cx.stroke(d.path)}
+  if(filmOn)drawLit();
   // moving water
   cx.strokeStyle='rgba(255,255,255,.55)';cx.lineCap='round';cx.lineWidth=4;const[a0,b0]=W2(0,0),[a1,b1]=W2(vw,vh);
   for(let j=Math.max(0,Math.floor(b0/130));j<=Math.min(25,b1/130);j++)for(let i=Math.max(0,Math.floor(a0/170));i<=Math.min(28,a1/170);i++){const x=(i+hash(i,j,61))*170,y=(j+hash(i,j,62))*130;if([0,60,-60].some(q=>ownerAt(x+q,y)>=0||ownerAt(x,y+q)>=0))continue;const o=Math.sin(t*.9+i*2+j)*12;cx.beginPath();cx.moveTo(x-24+o,y);cx.quadraticCurveTo(x-12+o,y-12,x+o,y);cx.quadraticCurveTo(x+12+o,y-12,x+24+o,y);cx.stroke()}
@@ -137,7 +158,11 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(50,now-prev);pr
 
 // ---- pointer, wheel, keys
 const ptr=new Map();let moved=0,pinch=0;
-const pick=(x,y)=>{for(let i=labels.length-1;i>=0;i--){const l=labels[i];if(x>l.r[0]&&x<l.r[2]&&y>l.r[1]&&y<l.r[3])return l}const[u,v]=W2(x,y);if(Math.abs(v-wallY(u)+10)<50&&u>WALL[0][0]&&u<WALL.at(-1)[0])return{d:BY.shield};const o=ownerAt(u,v);return o>=0?{d:DOMAINS[o]}:null};
+const touch=matchMedia('(pointer:coarse)');
+const pick=(x,y)=>{for(let i=labels.length-1;i>=0;i--){const l=labels[i];if(x>l.r[0]&&x<l.r[2]&&y>l.r[1]&&y<l.r[3])return l}
+  // Fingers get a taller target on the groups in the sea
+  if(touch.matches){const g=labels.find(l=>FP[l.film]?.box&&x>l.r[0]-6&&x<l.r[2]+6&&Math.abs(y-(l.r[1]+l.r[3])/2)<22);if(g)return g}
+  const[u,v]=W2(x,y);if(Math.abs(v-wallY(u)+10)<50&&u>WALL[0][0]&&u<WALL.at(-1)[0])return{d:BY.shield};const o=ownerAt(u,v),l=lit(DOMAINS[o]);return o<0?null:l&&!l[1]?{film:l[0].id}:{d:DOMAINS[o]}};
 function zoomAt(x,y,f){place(x,y,cam.s*f);fly=aim=null}
 cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);if(ptr.size===1)moved=0;pinch=0;fly=aim=null;$('hits').hidden=true};
 cv.onpointermove=e=>{const p=ptr.get(e.pointerId);if(!p){cv.classList.toggle('hot',!!pick(e.clientX,e.clientY));return}const dx=e.clientX-p[0],dy=e.clientY-p[1];p[0]=e.clientX;p[1]=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
