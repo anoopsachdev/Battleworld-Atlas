@@ -1,5 +1,5 @@
 // Original artwork: banners for people, scenes for chapters and film places.
-// Everything is a generic object or a landscape. No likenesses, costumes, logos or signature objects.
+// Everything is a generic object or a landscape. Portraits of the characters are in faces.js.
 Object.assign(K,{
  obelisk(p){F(p.l,[[-.2,0],[-.13,-1.4],[0,-1.65],[.13,-1.4],[.2,0]]);F(p.d,[[0,-1.65],[.13,-1.4],[.2,0],[.03,0]],0);for(let i=0;i<4;i++)R(p.k,-.09,-1.2+i*.28,.12,.1,0)},
  windmill(p,r){F('#fff6ea',[[-.3,0],[-.2,-.95],[.2,-.95],[.3,0]]);roof(p.k,-.2,.4,-.95,.3);for(let i=0;i<4;i++){const a=r*3+i*Math.PI/2,c=Math.cos(a),s=Math.sin(a);F('#fff',[[0,-.95],[c*.75-s*.14,-.95+s*.75+c*.14],[c*.75+s*.04,-.95+s*.75-c*.04]])}},
@@ -125,7 +125,7 @@ function cloth(id){const[s,a,b,p]=BANNER[id];g.lineJoin='round';g.lineCap='butt'
   path();g.fillStyle=a;g.fill();g.save();g.clip();PT[p](mix(a,p==='stars'?'#ffffff':INK,.16));const h=g.createLinearGradient(-1,0,1,0);h.addColorStop(0,'rgba(255,255,255,.2)');h.addColorStop(.5,'rgba(255,255,255,0)');h.addColorStop(1,'rgba(27,20,32,.28)');g.fillStyle=h;g.fillRect(-1,-1.5,2,3);
   g.lineWidth=.26;g.strokeStyle=INK;path();g.stroke();g.lineWidth=.17;g.strokeStyle=b;path();g.stroke();g.restore();g.strokeStyle=INK;g.lineWidth=.06;path();g.stroke();
   R('#8a5a3a',-1.08,-1.45,2.16,.14);O('#f0c445',-1.08,-1.38,.1);O('#f0c445',1.08,-1.38,.1);
-  g.save();g.translate(0,-.1);g.scale(.72,.72);g.fillStyle='rgba(255,255,255,.22)';g.beginPath();g.arc(0,0,1.08,0,7);g.fill();g.lineWidth=.06;SY[s](a,b);g.restore()}
+  if(LOOK[id])return portrait(id,a);g.save();g.translate(0,-.1);g.scale(.72,.72);g.fillStyle='rgba(255,255,255,.22)';g.beginPath();g.arc(0,0,1.08,0,7);g.fill();g.lineWidth=.06;SY[s](a,b);g.restore()}
 const thumbs={};
 function thumb(id){if(!thumbs[id]){const c=document.createElement('canvas');c.width=120;c.height=160;g=c.getContext('2d');g.translate(60,78);g.scale(52,52);cloth(id);thumbs[id]=c}return thumbs[id]}
 
