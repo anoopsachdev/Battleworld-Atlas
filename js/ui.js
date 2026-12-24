@@ -122,7 +122,7 @@ function draw(now){
   cx.restore();drawLabels();drawBrick();drawMini();return miss;
 }
 let mb=null;
-function drawMini(){const far=cam.s<fit()*1.25;document.body.classList.toggle('far',far);if(far)return;if(!mb){mb=document.createElement('canvas');mb.width=292;mb.height=200;const x=mb.getContext('2d'),s=292/W;x.scale(s,200/H);x.fillStyle=SEA;x.fillRect(0,0,W,H);for(const d of DOMAINS){x.fillStyle=d.c;x.fill(d.path);x.lineWidth=14;x.strokeStyle=INK;x.stroke(d.path)}}
+function drawMini(){const far=cam.s<fit()*1.25;if(document.body.classList.contains('far')!==far){document.body.classList.toggle('far',far);point()}if(far)return;if(!mb){mb=document.createElement('canvas');mb.width=292;mb.height=200;const x=mb.getContext('2d'),s=292/W;x.scale(s,200/H);x.fillStyle=SEA;x.fillRect(0,0,W,H);for(const d of DOMAINS){x.fillStyle=d.c;x.fill(d.path);x.lineWidth=14;x.strokeStyle=INK;x.stroke(d.path)}}
   mx.drawImage(mb,0,0);const[a,b]=W2(0,0),[c,d]=W2(vw,vh),k=292/W,l=200/H;mx.lineWidth=4;mx.strokeStyle=INK;mx.strokeRect(a*k,b*l,(c-a)*k,(d-b)*l);mx.lineWidth=2;mx.strokeStyle='#ffd23f';mx.strokeRect(a*k,b*l,(c-a)*k,(d-b)*l)}
 let last=0;
 // Zooming glides: input moves the goal, and each frame closes part of the gap, keeping the point under the cursor still
@@ -152,7 +152,7 @@ const jump=e=>{if(e.type==='pointermove'&&!e.buttons)return;const r=mini.getBoun
 // ---- lenses
 const LENS={art:'Artwork',family:'Whose stories',rule:'Who rules',danger:'Danger'};
 function setLens(l){lens=l;dirty=true;$('lens').innerHTML=Object.entries(LENS).map(([k,v])=>`<button data-l="${k}" class="${k===l?'on':''}" aria-pressed="${k===l}">${v}</button>`).join('');
-  const m={family:FAM,rule:RULE,danger:DANGER}[l];$('key').innerHTML=m?Object.values(m).map(v=>`<span><i style="background:${v[1]}"></i>${v[0]}</span>`).join('')+(l==='danger'?'<span>My own rating</span>':''):'';document.body.style.setProperty('--tools',$('tools').offsetHeight+'px')}
+  const m={family:FAM,rule:RULE,danger:DANGER}[l];$('key').innerHTML=m?Object.values(m).map(v=>`<span><i style="background:${v[1]}"></i>${v[0]}</span>`).join('')+(l==='danger'?'<span>My own rating</span>':''):'';document.body.style.setProperty('--tools',$('tools').offsetHeight+'px');point()}
 $('lens').onclick=e=>{const b=e.target.closest('[data-l]');if(b)setLens(b.dataset.l)};
 
 // ---- panel
@@ -184,7 +184,7 @@ const VIEW={
   <div class="step"><button data-go="chapter:0">Read the story</button><button data-go="people">Meet everyone</button></div>
   <h3>How the planet works</h3><div class="list">${[['doomstadt','One god','Doom rules from Doomstadt. Only a few people know it was ever different.'],['manhattan','Forty-one domains','Each is a piece of a dead universe, so you can meet several Spider-Men and more than one Steve Rogers.'],['doomgard','A police force of Thors','Hundreds of them, from every world, keep people inside their borders.'],['shield','A wall in the south','Behind it are zombies, killer robots and swarming insects.']].map(a=>`<button data-go="domain:${a[0]}"><canvas data-e="${a[0]}"></canvas><span><b>${a[1]}</b>${a[2]}</span></button>`).join('')}</div>
   <h3>Find someone you know</h3><p>Faces from the films, and who to look up here.</p><div class="flags">${KNOWN.map(([n,id])=>`<button data-go="person:${id}"><canvas data-b="${id}"></canvas><span>${n}</span></button>`).join('')}</div>
-  <h3>Just seen Doomsday?</h3><p>See how the film builds its own Battleworld, where it leaves everyone, and who is coming back.</p><div class="row"><button class="chip" data-go="films">The films</button><button class="chip" data-go="about">About this atlas</button></div>`,()=>{scene(at0(),'patch');emb()})},
+  <h3>Just seen Doomsday?</h3><p>See how the film builds its own Battleworld, where it leaves everyone, and who is coming back.</p><div class="row"><button class="chip" data-go="films">The films</button><button class="chip" data-go="guide">Show me the buttons</button><button class="chip" data-go="about">About this atlas</button></div>`,()=>{scene(at0(),'patch');emb()})},
  domain(id,p){const d=BY[id];sel=d;mark('places');setHash(id);const who=PEOPLE.filter(q=>q.at===id),ch=STORY.filter(s=>s.at===id),pl=PLACES.filter(q=>q.d===d);
   show(`<canvas></canvas><h2>${d.name}</h2><p class="lead">${d.text}</p>${d.sp?`<h3>What happens here</h3><p>${d.sp}</p>`:''}${after(id)}
   ${who.length?'<h3>Who you’ll meet</h3><div class="flags">'+who.map(flagBtn).join('')+'</div>':''}
@@ -233,7 +233,7 @@ let pending=null;
 const HB=document.querySelector('.help'),tip=on=>{$('tip').hidden=!on;HB.setAttribute('aria-expanded',on)};
 HB.onclick=()=>tip($('tip').hidden);$('tip').querySelector('[data-repo]').href=REPO;$('tip').querySelector('[data-form]').href=FORM;
 addEventListener('pointerdown',e=>{if(!e.target.closest('#tip,.help'))tip(false)},true);
-function go(v,a,b,back){if(v==='contribute')return tip(true);
+function go(v,a,b,back){if(v==='contribute')return tip(true);if(v==='guide'){shut();return guide(0)}
   // Remember the card we came from, but not every step through the chapters or film scenes
   if(!back&&view&&!$('panel').hidden&&view[0]!=='warn'&&!(v===view[0]&&(a===view[1]||v==='chapter'||v==='reel')))hist=[...hist.slice(-29),{v:view,y:$('body').scrollTop}];
   if(v==='warn'){pending=view&&view[0]!=='warn'&&(['reel','who','film'].includes(view[0])||view[0]==='person'&&!PP[view[1]])?view:null}view=[v,a,b];VIEW[v](a,b);dirty=true}
@@ -251,9 +251,22 @@ function route(){const h=location.hash.slice(1);if(!h)return;if(BY[h])go('domain
 settle();clearing();size();setLens('art');for(let j=0;j<Math.ceil(H*.25/TS);j++)for(let i=0;i<Math.ceil(W*.25/TS);i++)tiles.set('0/'+i+'/'+j,makeTile(0,i,j));
 const LG=document.querySelector('.logo'),glow=()=>LG.classList.add('glow');LG.onanimationend=()=>LG.classList.remove('glow');$('home').addEventListener('click',glow);{const i=new Image();i.onload=()=>setTimeout(glow,500);i.src='img/logo.png?v=1'} // glow once on every visit, when the picture is ready
 addEventListener('resize',size);addEventListener('hashchange',route);{const redo=()=>{names.clear();widths.clear();settle();dirty=true};document.fonts?.ready.then(redo);document.fonts?.addEventListener?.('loadingdone',redo)}setFilm(filmOn);route();
-// The MCU notes bubble: shows until someone answers it or turns the notes on, then never again in this browser
-function hinted(){$('hint').hidden=true;try{localStorage.setItem('atlas-hint','1')}catch{}}
-try{$('hint').hidden=filmOn||localStorage.getItem('atlas-hint')==='1'}catch{}
-$('hint').onclick=e=>{const f=e.target.closest('[data-film]');if(!f)return;hinted();$('film').focus({focusVisible:false});if(f.dataset.film==='1'){setFilm(true);fly={a:{...cam},b:home(),t:performance.now()}}}; // show the whole planet, so everything new is in view
+// The guide: one small bubble that moves from button to button and ends on MCU notes. It shows until someone finishes it, then never again in this browser
+const GUIDE=[['#zoom','Zoom in slowly','Characters, hidden towns and tiny details turn up as you get closer. Tap anything to open it.'],
+ ['nav','New to all this?','Start here explains Battleworld. Story tells the comic in ten chapters. The rest list every character, place and film.'],
+ ['#q','Looking for someone?','Type a character or a place, and the map takes you there.'],
+ ['#lens','Four ways to see the map','Colour the lands by whose stories they tell, who rules them, or how dangerous they are.'],
+ ['#film','Seen Doomsday?','MCU notes add its characters, places and scenes to the map.<br>Full spoilers.']],stops=()=>filmOn?GUIDE.slice(0,-1):GUIDE;
+function guide(i){const g=stops(),end=i===g.length-1,h=$('hint'),had=h.contains(document.activeElement);unmark();const[q,t,p]=g[i];document.querySelector(q).classList.add('here');try{localStorage.setItem('atlas-step',i)}catch{}
+  h.innerHTML=`<b id="hint-t">${t}</b><p>${p}</p><div>${q==='#film'?'<button data-film="1">Turn on</button><button data-film="0">Not yet</button>':end?'<button data-film="0">Done</button>':`<button data-to="${i+1}">Next</button><button data-to="skip">Skip</button>`}<small>${i+1} of ${g.length}</small></div>`;h.hidden=false;point();if(had)h.querySelector('button').focus({preventScroll:true})}
+function unmark(){document.querySelector('.here')?.classList.remove('here')}
+function hinted(){$('hint').hidden=true;unmark();try{localStorage.setItem('atlas-hint','1')}catch{}}
+// Sit above or below the button, inside the screen, with the arrow on the button
+function point(){const h=$('hint'),w=h.offsetWidth,t=document.querySelector('.here')?.getBoundingClientRect();if(!w||!t)return;const m=vw>640?16:10,c=t.left+t.width/2,x=Math.max(m,Math.min(vw-w-m,c-w/2)),up=t.top<vh/2;h.classList.toggle('up',up);h.style.left=x+'px';h.style.top=(up?t.bottom+13:t.top-13-h.offsetHeight)+'px';h.style.setProperty('--a',Math.max(12,Math.min(w-30,c-x-9))+'px')}
+$('hint').onanimationstart=point;addEventListener('resize',point);
+$('hint').onclick=e=>{const n=e.target.closest('[data-to]'),f=e.target.closest('[data-film]');
+  if(n){const to=n.dataset.to;return to!=='skip'?guide(+to):filmOn?hinted():guide(GUIDE.length-1)} // skipping still ends on MCU notes, the one people miss
+  if(!f)return;hinted();$('film').focus({focusVisible:false});if(f.dataset.film==='1'){setFilm(true);fly={a:{...cam},b:home(),t:performance.now()}}}; // show the whole planet, so everything new is in view
+try{if(!filmOn&&localStorage.getItem('atlas-hint')!=='1')guide(Math.min(GUIDE.length-1,+localStorage.getItem('atlas-step')||0))}catch{}
 let seen;try{seen=localStorage.getItem('atlas-seen');localStorage.setItem('atlas-seen','1')}catch{}if(!seen&&!location.hash.slice(1))go('start');requestAnimationFrame(loop);window.ATLAS_READY=true;
 }

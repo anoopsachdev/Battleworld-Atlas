@@ -8,7 +8,7 @@ const note=(name,data,key=name)=>{if(once.has(key))return;once.add(key);window.u
 const page=h=>!h?'/map':DOMAINS.some(d=>d.id===h)?'/place/'+h:h.startsWith('who-')?'/character/'+h.slice(4):h.startsWith('story-')?'/story/'+(STORY.findIndex(s=>'story-'+s.id===h)+1)+'-'+h.slice(6):h.startsWith('film-')||h.startsWith('f-')?'/film/'+h.replace(/^f(ilm)?-/,''):'/'+h;
 window.visitPage=(type,p)=>{try{const u=new URL(p.url,location.origin);p.url=page(decodeURIComponent(u.hash.slice(1)))+u.search}catch{}return p};
 // 1. The first thing someone taps
-const label=e=>{const t=e.target,b=t.closest('button,a');if(t.id==='map')return'the map';if(t.id==='mini')return'minimap';if(t.id==='q')return'search box';if(!b||b.id==='close')return b?'closed the card':'';const where=b.closest('#body')?location.hash.slice(1)||'card':b.closest('nav')?'menu':b.closest('#lens')?'map view':'';return(where?where+': ':'')+(b.querySelector('b')||b).textContent.trim().slice(0,40)};
+const label=e=>{const t=e.target,b=t.closest('button,a');if(t.closest('#hint'))return'';if(t.id==='map')return'the map';if(t.id==='mini')return'minimap';if(t.id==='q')return'search box';if(!b||b.id==='close')return b?'closed the card':'';const where=b.closest('#body')?location.hash.slice(1)||'card':b.closest('nav')?'menu':b.closest('#lens')?'map view':'';return(where?where+': ':'')+(b.querySelector('b')||b).textContent.trim().slice(0,40)};
 const first=e=>{const l=label(e);if(l){note('first tap',{on:l});removeEventListener('click',first,true)}};
 addEventListener('click',first,true);
 // 2. Did they read Start here and each chapter to the end?
