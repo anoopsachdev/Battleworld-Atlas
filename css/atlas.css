@@ -66,8 +66,8 @@ h1{position:relative;padding-left:56px}.logo{position:absolute;left:0;top:50%;wi
 #body>.made{margin-top:2px;margin-bottom:14px;font-size:13px;color:#77707d}.made a{color:inherit;text-decoration:none}.made a:hover,.made a:focus-visible{color:var(--ink);text-decoration:underline}
 
 /* one-time bubble that points at the MCU notes button. It waits for open cards to close */
-#mcu{position:relative}#hint{position:absolute;left:0;bottom:calc(100% + 13px);width:236px;padding:10px 12px 11px;background:#fff;border:2px solid var(--ink);font-size:14px;line-height:1.4;animation:hint .25s 1s both}
-#hint::after{content:'';position:absolute;left:26px;bottom:-9px;width:14px;height:14px;background:#fff;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(45deg)}
+#mcu{position:relative}#hint{position:absolute;right:0;bottom:calc(100% + 13px);width:236px;padding:10px 12px 11px;background:#fff;border:2px solid var(--ink);font-size:14px;line-height:1.4;animation:hint .25s 1s both}
+#hint::after{content:'';position:absolute;right:26px;bottom:-9px;width:14px;height:14px;background:#fff;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(45deg)}
 #hint b{font-size:15px;font-weight:700}#hint p{margin:1px 0 8px}#hint button{height:36px;padding:0 13px;border:2px solid var(--ink);background:var(--sun);font-weight:600}#hint button+button{margin-left:4px;border-color:transparent;background:none;font-weight:500}#hint button+button:hover{text-decoration:underline}
 #panel:not([hidden])~#tools #hint{display:none}@keyframes hint{from{opacity:0;visibility:hidden}to{opacity:1;visibility:visible}}
-@media(max-width:640px){#hint{left:auto;right:0}#hint::after{left:auto;right:26px}#hint button{height:40px}}
+@media(max-width:640px){#hint button{height:40px}}
