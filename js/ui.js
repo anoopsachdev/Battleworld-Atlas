@@ -121,25 +121,26 @@ function drawLit(){const s=cam.s,k=closer(s),w=mix(1.2,2.4,part(s,.1,.5));if(!k)
 // Groups of people wait in the sea, everyone's flag in view. hd and room = space kept for the box's name and for the names under the flags. The box's name sits on top of the box when the map is small
 const BOXES=FILM_PLACES.filter(f=>f.box),cells=(f,hd=46,room=26)=>{const[x,y,w,h,n]=f.box,rows=Math.ceil(f.who.length/n),cw=(w-16)/n,ch=(h-hd-12)/rows,bh=Math.min(ch-room,(cw-10)/.75);return f.who.map((id,i)=>{const j=Math.floor(i/n),k=j===rows-1?f.who.length-j*n:n;return{id,x:x+w/2+(i%n-(k-1)/2)*cw,y:y+hd+6+j*ch,w:bh*.75,h:bh}})};
 BOXES.forEach(f=>f.cells=cells(f));
-// Each group sits on its own ground, drawn in map units
+// Each group sits on its own ground, drawn in map units, and answers the mouse in its own way. o = how far the hover is in, r = runs once from 0 to 1 when the mouse arrives
+const tint=(a,b,k)=>`rgb(${a.map((v,i)=>mix(v,b[i],k)|0)})`;let march=0,marched=0;
 const crack=[[.7,0],[.635,.11],[.66,.15],[.556,.25],[.556,.84],[.535,.9],[.56,1]],ring=(fill,line,w)=>{cx.fillStyle=fill;cx.fill();cx.lineWidth=Math.max(w,w*.35/cam.s);cx.strokeStyle=line;cx.stroke()};
 const GROUND={
-'f-vault':(w,h,f,l)=>{ // frozen in green: glass with a sheen, and everyone in a tube
-  cx.beginPath();cx.roundRect(0,0,w,h,16);ring('rgba(72,176,116,.8)',INK,6);cx.save();cx.clip();cx.fillStyle='rgba(214,255,226,.28)';for(const[a,b]of[[.1,.13],[.27,.04],[.72,.09]]){cx.beginPath();cx.moveTo(w*a+150,0);cx.lineTo(w*(a+b)+150,0);cx.lineTo(w*(a+b)-150,h);cx.lineTo(w*a-150,h);cx.fill()}cx.restore();
-  for(const q of l){cx.beginPath();cx.roundRect(q.x-f.box[0]-q.w/2-8,q.y-f.box[1]-7,q.w+16,q.h+13,26);ring('#c4f8d3','#1f6b43',3)}},
-'f-lost':(w,h)=>{ // two worlds that hit each other, under a red sky
-  for(const[g,c]of[[-1,'#8d2a35'],[1,'#b0432f']]){cx.beginPath();cx.moveTo(g<0?0:w,g*7);for(const[x,y]of crack)cx.lineTo(w*x+g*5,h*y+g*7);cx.lineTo(g<0?0:w,h+g*7);cx.closePath();ring(c,INK,6)}},
-'f-fallen':(w,h)=>{ // a memorial stone
-  cx.beginPath();cx.moveTo(0,h);cx.lineTo(0,46);cx.quadraticCurveTo(0,0,60,-4);cx.quadraticCurveTo(w/2,-44,w-60,-4);cx.quadraticCurveTo(w,0,w,46);cx.lineTo(w,h);cx.closePath();ring('#3a3644',INK,6);
-  cx.beginPath();cx.moveTo(13,h-13);cx.lineTo(13,50);cx.quadraticCurveTo(13,12,64,8);cx.quadraticCurveTo(w/2,-30,w-64,8);cx.quadraticCurveTo(w-13,12,w-13,50);cx.lineTo(w-13,h-13);cx.closePath();cx.lineWidth=2.5;cx.strokeStyle='#8a8496';cx.stroke()},
-'f-next':(w,h)=>{ // not filled in yet
-  cx.beginPath();cx.roundRect(0,0,w,h,16);cx.fillStyle='rgba(255,255,255,.12)';cx.fill();const e=Math.max(1,.45/cam.s);cx.setLineDash([Math.max(20,3.5/cam.s),Math.max(13,2.6/cam.s)]);cx.lineWidth=9*e;cx.strokeStyle=INK;cx.stroke();cx.lineWidth=4.5*e;cx.strokeStyle='#fff3c4';cx.stroke();cx.setLineDash([])}};
+'f-vault':(w,h,f,l,o,r)=>{ // frozen in green: glass with a sheen, and everyone in a tube. The frost clears and a light runs through the tubes
+  cx.beginPath();cx.roundRect(0,0,w,h,16);ring('rgba(72,176,116,.8)',INK,6);cx.save();cx.clip();cx.translate(70*o,0);cx.fillStyle='rgba(214,255,226,.28)';for(const[a,b]of[[.1,.13],[.27,.04],[.72,.09]]){cx.beginPath();cx.moveTo(w*a+150,0);cx.lineTo(w*(a+b)+150,0);cx.lineTo(w*(a+b)-150,h);cx.lineTo(w*a-150,h);cx.fill()}cx.restore();
+  for(const q of l){cx.beginPath();cx.roundRect(q.x-f.box[0]-q.w/2-8,q.y-f.box[1]-7,q.w+16,q.h+13,26);const c=(q.x-f.box[0])/w*.6;ring(tint([196,248,211],[246,255,240],Math.max(o*.55,Math.sin(part(r,c,c+.4)*Math.PI))),'#1f6b43',3)}},
+'f-lost':(w,h,f,l,o,r)=>{ // two worlds that hit each other, under a red sky. The crack opens a little, with a jolt, and glows
+  const gap=5+5*o+Math.sin(r*Math.PI*6)*(1-r)*4;if(o){cx.beginPath();for(const[x,y]of crack)cx.lineTo(w*x,h*y);cx.lineWidth=30;cx.globalAlpha=o;cx.strokeStyle='#ffc94a';cx.stroke();cx.globalAlpha=1}
+  for(const[g,c]of[[-1,'#8d2a35'],[1,'#b0432f']]){cx.beginPath();cx.moveTo(g<0?0:w,g*7);for(const[x,y]of crack)cx.lineTo(w*x+g*gap,h*y+g*7);cx.lineTo(g<0?0:w,h+g*7);cx.closePath();ring(c,INK,6)}},
+'f-fallen':(w,h,f,l,o)=>{ // a memorial stone. Candlelight comes up from below
+  cx.beginPath();cx.moveTo(0,h);cx.lineTo(0,46);cx.quadraticCurveTo(0,0,60,-4);cx.quadraticCurveTo(w/2,-44,w-60,-4);cx.quadraticCurveTo(w,0,w,46);cx.lineTo(w,h);cx.closePath();ring('#3a3644',INK,6);if(o){const c=cx.createRadialGradient(w/2,h,10,w/2,h,h*1.1),a=o*(still.matches?.42:.42+.05*Math.sin(performance.now()/170)+.03*Math.sin(performance.now()/67));c.addColorStop(0,`rgba(255,190,100,${a})`);c.addColorStop(1,'rgba(255,190,100,0)');cx.save();cx.clip();cx.fillStyle=c;cx.fillRect(0,-50,w,h+50);cx.restore()}
+  cx.beginPath();cx.moveTo(13,h-13);cx.lineTo(13,50);cx.quadraticCurveTo(13,12,64,8);cx.quadraticCurveTo(w/2,-30,w-64,8);cx.quadraticCurveTo(w-13,12,w-13,50);cx.lineTo(w-13,h-13);cx.closePath();cx.lineWidth=2.5;cx.strokeStyle=tint([138,132,150],[240,205,140],o);cx.stroke()},
+'f-next':(w,h,f,l,o)=>{ // not filled in yet. The dashes set off around the box
+  const now=performance.now();if(!still.matches)march+=o*Math.min(60,now-marched)*Math.max(.045,.012/cam.s);marched=now;
+  cx.beginPath();cx.roundRect(0,0,w,h,16);cx.fillStyle=`rgba(255,255,255,${mix(.12,.22,o)})`;cx.fill();const e=Math.max(1,.45/cam.s);cx.lineDashOffset=-march;cx.setLineDash([Math.max(20,3.5/cam.s),Math.max(13,2.6/cam.s)]);cx.lineWidth=9*e;cx.strokeStyle=INK;cx.stroke();cx.lineWidth=4.5*e;cx.strokeStyle='#fff3c4';cx.stroke();cx.setLineDash([]);cx.lineDashOffset=0}};
 function drawGroup(f,used){const s=cam.s,[x,y,w,h]=f.box,[X,Y]=S2(0,0),px=Math.max(12,Math.min(38,34*s)),n=pillW(f.name,px),l=Math.max(X+4,Math.min(X+W*s-n-4,X+(x+w/2)*s-n/2)),b=[X+x*s,Y+y*s,X+(x+w)*s,Y+(y+h)*s],k=part(s,.1,.19),low=b[1]+Math.max(26*s,px*.75),v=Math.max(mix(b[1]-px*.3,low,k),Math.min(low,top()+px*.7));if(Math.min(b[0],l)>vw||Math.max(b[2],l+n)<0||b[1]>vh||b[3]<0)return;
-  const all=cells(f,Math.max(46*k,(v+px*.98+2-b[1])/s),mix(12,26,part(s,.2,.45))),ground=GROUND[f.id];cx.save();cx.translate(b[0],b[1]);cx.scale(s,s);cx.lineJoin='round';ground(w,h,f,all);cx.restore();
+  const all=cells(f,Math.max(46*k,(v+px*.98+2-b[1])/s),mix(12,26,part(s,.2,.45))),ground=GROUND[f.id],over=hot===f.id||!!hot?.startsWith('who:'+f.id),o=tween('in:'+f.id,over?1:0,420),wave=tween('wave:'+f.id,over?1:0,over?900:1);cx.save();cx.translate(b[0],b[1]);cx.scale(s,s);cx.lineJoin='round';ground(w,h,f,all,o,wave);cx.restore();
   used.push(b,[l,v-px*.7,l+n,v+px*.7]);labels.push({r:b,film:f.id},{r:[l,v-px*.7,l+n,v+px*.7],film:f.id});
-  // When the mouse comes to a box, a shine crosses its name and a small ripple runs through the flags, once
-  const over=hot===f.id||!!hot?.startsWith('who:'+f.id),wave=tween('wave:'+f.id,over?1:0,over?750:1);
-  for(const q of all){const[u,v]=S2(q.x,q.y),m=q.w*s,n=q.h*s;const o=warm('who:'+f.id+q.id),c=(q.x-x)/w*.6,rise=Math.max(o*Math.min(n*.04,4*s),Math.sin(part(wave,c,c+.4)*Math.PI)*Math.min(n*.035,3.5*s));cx.drawImage(thumb(q.id),u-m/2,v-rise,m,n);if(f.id==='f-vault'){cx.fillStyle='rgba(80,224,140,.15)';cx.beginPath();cx.roundRect(u-m/2-8*s,v-7*s,m+16*s,n+13*s,26*s);cx.fill()}if(s>.45){labels.push({r:[u-m/2,v,u+m/2,v+n+20*s],who:q.id,box:f.id});const px=15*s;if(px>8.5)text(face(q.id).name.replace(/ \(.*|,.*/,''),u,v+n+12*s,px,o?'#ffeeb0':'#fff',400)}}
+  for(const q of all){const[u,v]=S2(q.x,q.y),m=q.w*s,n=q.h*s;const lift=warm('who:'+f.id+q.id),rise=lift*Math.min(n*.04,4*s);cx.drawImage(thumb(q.id),u-m/2,v-rise,m,n);if(f.id==='f-vault'){cx.fillStyle=`rgba(80,224,140,${mix(.15,.02,o)})`;cx.beginPath();cx.roundRect(u-m/2-8*s,v-7*s,m+16*s,n+13*s,26*s);cx.fill()}if(s>.45){labels.push({r:[u-m/2,v,u+m/2,v+n+20*s],who:q.id,box:f.id});const px=15*s;if(px>8.5)text(face(q.id).name.replace(/ \(.*|,.*/,''),u,v+n+12*s,px,lift?'#ffeeb0':'#fff',400)}}
   pill([l,v-px*.7,l+n,v+px*.7],px,f.name,'',f.id,1,wave)}
 function draw(now){
   cx.setTransform(dpr,0,0,dpr,0,0);cx.fillStyle=SEA;cx.fillRect(0,0,vw,vh);
