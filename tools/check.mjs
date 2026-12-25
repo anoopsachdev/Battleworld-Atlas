@@ -15,6 +15,7 @@ const srcs=(a,m)=>need(a?.length&&a.every(k=>d.SOURCES[k]),m+': missing source')
 for(const f of d.FILMS)srcs(f.src,f.id);for(const f of d.FILM_PLACES){srcs(f.src,f.id);need(f.box||D.has(f.at),f.id);for(const q of f.see||[])need(D.has(q),f.id+': see '+q);for(const q of f.who)need(C.has(q)||d.FACE[q],f.id+': '+q);need(art.includes('\n'+f.art+'(w,h)'),f.id+': scene')}
 for(const[k,l]of Object.entries(d.AFTER)){need(D.has(k)||P.has(k),'film note '+k);need(l.length===2,'film note shape '+k);srcs(l[1],'film note '+k)}
 for(const q of[...d.KNOWN.map(k=>k[1]),...d.GROUPS.flatMap(g=>g[2]),...d.NEXT.map(n=>n[2])])need(P.has(q),'list: '+q);
+for(const k of d.KNOWN)need(!k[2]||d.BANNER[k[2]]&&k[3],'known face '+k[0]);
 const placed=d.FILM_PLACES.flatMap(f=>f.who);need(new Set(placed).size===placed.length,'someone is in two film places');
 for(const c of d.CAST){need(!P.has(c.id),c.id+': already has a comics card');need(d.STATUS[c.status]&&c.now,c.id+': status');srcs(c.src,c.id);need(placed.includes(c.id),c.id+': not on the map');for(const q of c.see)need(P.has(q)||D.has(q),c.id+': '+q)}
 for(const k in d.FACE){need(P.has(k)&&d.STATUS[d.FACE[k][2]],k+': face');need(placed.includes(k),k+': not on the map')}
