@@ -58,5 +58,7 @@ khonshu:['moonpyramid','#26305a','#f0e6c0','stars','A full moon with a pyramid b
 starlord:['microphone','#27507a','#ffb03a','stars','A bow tie and a microphone. Nobody suspects the singer.'],
 wanda:['thread','#2f2536','#ff6a72','diamonds','A red thread that could unravel the whole kingdom, if it were pulled.'],
 shiklah:['scepter','#3a5a48','#c77bd0','dots','Gold on her brow, and her late husband’s ghost over her shoulder.'],
-nomad:['elevator','#4a5230','#ffd84a','chevrons','An elevator that opens on the wrong world.']
+nomad:['elevator','#4a5230','#ffd84a','chevrons','An elevator that opens on the wrong world.'],
+galactus:['','#1d2a4d','#ff9a3c','flames','A helmet with a fire burning where the top should be.'],
+clint:['','#1f6b68','#f0e2b4','chevrons','A pointed purple mask, and one arrow already drawn.']
 };

@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 const src=['domains','people','story','films','roles','banners','cast'].map(f=>fs.readFileSync(new URL('../js/data/'+f+'.js',import.meta.url),'utf8')).join('\n');
 const art=fs.readFileSync(new URL('../js/art.js',import.meta.url),'utf8');
-const d=new Function(src+';return{DOMAINS,PEOPLE,STORY,FILMS,FILM_PLACES,STATUS,CAST,FACE,REELS,SOURCES,BANNER,NERD,ROLE,AFTER,KNOWN,GROUPS,NEXT,UNPLACED}')();
+const d=new Function(src+';return{DOMAINS,PEOPLE,STORY,FILMS,FILM_PLACES,STATUS,CAST,FACE,KIN,REELS,SOURCES,BANNER,NERD,ROLE,AFTER,KNOWN,GROUPS,NEXT,UNPLACED}')();
 const e=[],D=new Set(d.DOMAINS.map(x=>x.id)),P=new Set(d.PEOPLE.map(x=>x.id)),C=new Set(d.CAST.map(x=>x.id)),need=(c,m)=>c||e.push(m);
 need(D.size===41,'expected 41 domains, got '+D.size);need(P.size===d.PEOPLE.length,'duplicate person');
 for(const p of d.PEOPLE){need(D.has(p.at),p.id+': unknown domain');const o=d.ROLE[p.id];need(o?.length===4&&o[0]&&o[3],p.id+': no story');for(const q in o?.[2])need(P.has(q)&&q!==p.id,p.id+': unknown tie '+q);need(d.BANNER[p.id]?.length===5,p.id+': no banner')}
@@ -18,6 +18,7 @@ for(const q of[...d.KNOWN.map(k=>k[1]),...d.GROUPS.flatMap(g=>g[2]),...d.NEXT.ma
 const placed=d.FILM_PLACES.flatMap(f=>f.who);need(new Set(placed).size===placed.length,'someone is in two film places');
 for(const c of d.CAST){need(!P.has(c.id),c.id+': already has a comics card');need(d.STATUS[c.status]&&c.now,c.id+': status');srcs(c.src,c.id);need(placed.includes(c.id),c.id+': not on the map');for(const q of c.see)need(P.has(q)||D.has(q),c.id+': '+q)}
 for(const k in d.FACE){need(P.has(k)&&d.STATUS[d.FACE[k][2]],k+': face');need(placed.includes(k),k+': not on the map')}
+for(const p of d.KIN)need(p.length===2&&p[0]!==p[1]&&p.every(q=>placed.includes(q)),'film pair '+p);
 for(const s of d.REELS){need(d.STORY[s.comic],s.id+': chapter');need(art.includes('\n'+s.art+'(w,h)'),s.id+': scene');for(const q of s.who)need(C.has(q)||d.FACE[q],s.id+': '+q)}
 for(const[n,t,k]of d.UNPLACED){const[v,a]=k.split(':');need(t&&(v==='person'?P:D).has(a),'not placed: '+n)}
 for(const k in d.NERD)need(D.has(k),'nerd '+k);

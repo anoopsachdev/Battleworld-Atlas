@@ -23,11 +23,11 @@ Then zoom in slowly. The big names plant their banners first, everyone else foll
 ## What's on the map
 
 - **All 41 numbered domains** on one illustrated planet
-- **59 comics characters:** what each one does there, how it ends, and who they cross paths with
+- **61 comics characters:** what each one does there, how it ends, and who they cross paths with
 - **The whole story in ten short chapters**
 - **A banner for every character,** with a line explaining its symbols
 - **Four ways to see the map:** the artwork, whose stories happen where, who rules each land, and how dangerous it is
-- **MCU notes, off by default:** *Doomsday* in nine scenes matched to the comics, 52 film characters placed on the map, and who is confirmed or only reported for *Avengers: Secret Wars*
+- **MCU notes, off by default:** *Doomsday* in nine scenes matched to the comics, 55 film characters placed on the map, and who is confirmed or only reported for *Avengers: Secret Wars*
 
 [![The whole planet, from Weirdworld in the north to the forbidden lands south of the Shield, with a Thor on guard offering a tour](docs/planet.jpg)](https://battleworld-map.vercel.app/)
 
@@ -111,5 +111,19 @@ node tools/check.mjs
 - [Euro Weekly News: filming in Almería](https://euroweeklynews.com/2026/12/15/avengers-blockbuster-brings-hollywood-stars-to-almeria/)
 - [Marvel: America Chavez in the comics](https://www.marvel.com/characters/miss-america-america-chavez/in-comics)
 - [Wikipedia: A-Force](https://en.wikipedia.org/wiki/A-Force)
+- [Marvel Database: Battleworld’s Galactus](https://marvel.fandom.com/wiki/Galan_(Earth-15513))
+- [Comic Book Revolution: House of M #2](https://www.comicbookrevolution.com/secret-wars-house-of-m-2-review)
+- [Gabbing Geek: House of M #1–4](https://www.gabbinggeek.com/2016/03/01/jimmy-attempts-to-read-all-of-secret-wars-54-house-of-m-edition)
+- [Marvel Database: the Warzone’s Hawkeye](https://marvel.fandom.com/wiki/Clinton_Barton_(Earth-32323))
+- [The Independent: Jeremy Renner on Doomsday](https://www.the-independent.com/arts-entertainment/films/news/avengers-doomsday-jeremy-renner-hawkeye-marvel-b3067118.html)
+- [Murphy’s Multiverse: an original Avenger returning](https://www.murphysmultiverse.com/original-avenger-reportedly-returning-in-avengers-secret-wars/)
+- [9to5Marvel: Cassie Lang in Doomsday](https://www.9to5marvel.com/is-cassie-lang-in-avengers-doomsday/)
+- [Marvel Database: the Warzone’s Stature](https://marvel.fandom.com/wiki/Cassandra_Lang_(Earth-32323))
+- [Marvel Database: Spider-Island #5](https://marvel.fandom.com/wiki/Spider-Island_Vol_1_5)
+- [Marvel Database: House of M #4](https://marvel.fandom.com/wiki/House_of_M_Vol_2_4)
+- [Kotaku: where 50 MCU characters are](https://kotaku.com/heres-the-status-of-50-mcu-characters-after-avengers-doomsday-2001012381)
+- [Inside Pulse: Age of Ultron vs. Marvel Zombies #2](https://insidepulse.com/2015/08/05/secret-wars-declassifed-week-12-lucky-seven-bye-bye-black-widow-the-march-to-all-new-all-different-marvel-comics-continues)
+- [Marvel Database: Hank Pym of Timely](https://marvel.fandom.com/wiki/Henry_Pym_(Earth-51920))
+- [Inside Pulse: House of M #1](https://insidepulse.com/2015/08/19/secret-wars-spoilers-review-house-of-m-1-by-dennis-hopeless-marco-failla-matt-wilson-m-is-not-for-marvelous-nor-majestic)
 
 </details>
