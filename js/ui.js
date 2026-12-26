@@ -315,7 +315,7 @@ const fold=s=>s.toLowerCase().replace(/[^a-z0-9 ]/g,'');
 const IDX=[...KNOWN.map(([n,id,as,say])=>[n,(say||'Character')+' in '+BY[PP[id].at].name,'person:'+id,as]),...DOMAINS.map(d=>[d.name,d.from,'domain:'+d.id]),...PLACES.map(p=>[p.name,'In '+p.d.name,'place:'+p.id]),...PEOPLE.filter(p=>!KNOWN.some(k=>k[0]===p.name)).map(p=>[p.name,'Character in '+BY[p.at].name,'person:'+p.id])];
 const FIDX=[...FILM_PLACES.map(f=>[f.name,'Film place','film:'+f.id]),...REELS.map((f,i)=>[f.t,'Scene in Doomsday','reel:'+i]),...CAST.map(f=>[f.name,f.actor||'In the films','person:'+f.id]),...Object.keys(FACE).filter(k=>FACE[k][1]).map(k=>[FACE[k][1],'Plays '+FACE[k][0],'person:'+k]),...UNPLACED.filter(u=>!IDX.some(i=>i[0].startsWith(u[0]))).map(u=>[u[0],'Not placed yet. See the comics',u[2]])];
 // Popular: from Umami, the character cards opened by the most different visitors, with card opens as the tie-breaker. Refresh it from the dashboard now and then.
-const POPULAR=[['Spider-Man','peter'],['Sue Storm','sue'],['Namor','namor'],['Thanos','thanos']];
+const POPULAR=[['Sue Storm','sue'],['Spider-Man','peter'],['Steve Rogers','captain'],['Franklin Richards','franklin']];
 // Recent: the last 5 things opened from search. Kept only in this browser (localStorage), never sent anywhere.
 let recent=[];try{recent=JSON.parse(localStorage.getItem('atlas-recent'))||[]}catch{}
 const keep=()=>{try{localStorage.setItem('atlas-recent',JSON.stringify(recent))}catch{}};
