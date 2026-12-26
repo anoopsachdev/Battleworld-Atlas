@@ -92,6 +92,9 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 14px;margin:14p
 h1{position:relative;padding-left:56px}.logo{position:absolute;left:0;top:50%;width:48px;height:48px;margin-top:-24px;background:url(../img/logo.png?v=1) 0 0/900% 100%}
 @keyframes glow{to{background-position:112.5% 0}}.logo.glow{animation:glow 1.62s steps(9)}@media(hover:hover){#home:hover .logo,#home:focus-visible .logo{animation:glow 1.62s steps(9) infinite}}
 @media(max-width:640px){h1{padding-left:42px}.logo{width:36px;height:36px;margin-top:-18px}}@media(prefers-reduced-motion:reduce){#home .logo{animation:none!important}}
+/* About card: the logo in full color, cropped by the top right corner behind the close button. It scrolls with the heading */
+.orb{position:relative}.orb::before{content:'';position:absolute;z-index:-1;top:-64px;left:-20px;right:-20px;height:146px;pointer-events:none;background:url(../img/planet.webp?v=1) no-repeat right -56px top -103px/232px auto}
+@media(max-width:640px){.orb::before{background-position-x:right -74px}}
 #body>.made{margin-top:2px;margin-bottom:14px;font-size:13px;color:#77707d}.made a{color:inherit;text-decoration:none}.made a:hover,.made a:focus-visible{color:var(--ink);text-decoration:underline}
 
 /* one-time guide: a small bubble that moves from button to button. It waits for open cards, search results and the feedback box to close.
