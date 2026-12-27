@@ -27,10 +27,10 @@ h1 small{display:block;font:500 13px/1.3 Barlow,sans-serif}
 #hits .x:focus-visible{color:var(--ink);background:radial-gradient(circle 12px,rgba(27,20,32,.09) 91%,rgba(27,20,32,.7) 93%,rgba(27,20,32,.7) 99%,transparent 100%)}
 @media(hover:hover){#hits .x{opacity:.4}#hits li:hover .x,#hits li:has(:focus-visible) .x{opacity:1}#hits li:has(.pop:hover,.x:hover){background:#faf4e4}#hits .x:hover{color:var(--ink);background:radial-gradient(circle 12px,rgba(27,20,32,.08) 95%,transparent 100%)}}
 @media(max-width:640px){#hits{position:fixed;top:auto;left:10px;right:10px}} /* the box is narrow on phones, so the list uses the screen's width */
-nav{display:flex}nav button,#lens button{height:44px;padding:0 13px;border:3px solid var(--ink);margin-left:-3px;background:#fff;font-weight:600}
-nav button:hover,#lens button:hover{background:#ffeeb0}nav button.on,#lens button.on{background:var(--ink);color:#fff}
+nav{display:flex}nav button{height:44px;padding:0 13px;border:3px solid var(--ink);margin-left:-3px;background:#fff;font-weight:600}
+nav button:hover{background:#ffeeb0}nav button.on{background:var(--ink);color:#fff}
 #tools{position:fixed;right:16px;bottom:16px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}#key{max-width:min(100%,640px)}#tools::before{content:'';flex-basis:100%;order:-1}
-#lens{display:flex}#key{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 14px;background:#fff;border:3px solid var(--ink);padding:5px 12px;font-size:14px;order:-1}#key:empty{display:none}
+#key{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 14px;background:#fff;border:3px solid var(--ink);padding:5px 12px;font-size:14px;order:-1}#key:empty{display:none}
 #key i{display:inline-block;width:13px;height:13px;border:2px solid var(--ink);margin-right:6px;vertical-align:-1px}
 #zoom{position:fixed;left:16px;bottom:228px;display:grid}#zoom button{width:44px;height:44px;border:3px solid var(--ink);background:#fff;font:900 26px/1 "Londrina Solid",sans-serif;margin-top:-3px}
 #mini{position:fixed;left:16px;bottom:16px;width:292px;height:200px;border:4px solid var(--ink);background:var(--sea);cursor:pointer}
@@ -88,13 +88,13 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 14px;margin:14p
 .src{font-size:14px;margin-top:18px}details.src a{display:block;margin-top:5px}summary{cursor:pointer;min-height:32px}.drawn{margin:10px 0 0;font-size:12.5px;line-height:1.4;color:#77707d}.drawn a{color:inherit}.drawn a:hover,.drawn a:focus-visible{color:var(--ink)}a{color:#8f1a16}
 @media(max-width:1020px){header{flex-wrap:wrap;gap:8px 12px}#find{max-width:none}nav{order:3;width:100%}nav button{flex:1;padding:0 4px}#panel{top:138px;width:360px}#mini{width:190px;height:130px}#zoom{bottom:158px}}
 @media(max-width:640px){header{padding:8px 10px}h1{font-size:23px}h1 small{display:none}#q{padding:0 9px}nav button{font-size:14px;padding:0 1px}
-#mini{display:none}#zoom,body.far #zoom{left:10px;bottom:76px}#tools{left:10px;right:10px;bottom:10px;align-items:stretch}#lens button{flex:1;padding:0 2px;font-size:14px}#key{justify-content:flex-start;font-size:13px;margin-left:56px}
-#panel{top:auto;left:0;right:0;bottom:0;width:auto;height:58%;border-width:4px 0 0;box-shadow:none}#body>canvas{height:120px}#body>canvas.tall{height:200px}#lens{width:100%}#film{margin-left:auto}#tools::before{display:none}}
+#mini{display:none}#zoom,body.far #zoom{left:10px;bottom:70px}#tools{left:10px;right:10px;bottom:10px;align-items:flex-end}#key{flex:1 0 calc(100% - 56px);justify-content:flex-start;font-size:13px;margin-left:56px}
+#panel{top:auto;left:0;right:0;bottom:0;width:auto;height:58%;border-width:4px 0 0;box-shadow:none}#body>canvas{height:120px}#body>canvas.tall{height:200px}#film{margin-left:auto}#tools::before{display:none}}
 @media(max-width:640px) and (max-height:640px){.chapter #body>canvas.tall{height:140px;object-fit:cover}}
 .tag{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;white-space:nowrap}.tag i,.flags small i{flex:none;width:11px;height:11px;border:2px solid var(--ink);border-radius:50%}
 .keys{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:10px}.flags small{display:block;font-size:13px;font-weight:500;line-height:1.25;margin-top:2px}.flags small i{display:inline-block;width:10px;height:10px;margin-right:4px;vertical-align:-1px}
 .film .by{display:flex;flex-wrap:wrap;gap:2px 10px;margin-bottom:6px}.film .row{margin-top:10px}.film .sm{margin-top:12px;font-size:14px;font-weight:600}.film .sm+.row{margin-top:4px}
-@media(max-width:640px){nav button{font-size:13px;letter-spacing:-.01em}#lens button{font-size:14px;padding:0 4px}}
+@media(max-width:640px){nav button{font-size:13px;letter-spacing:-.01em}}
 
 @media(max-width:640px){h1 small{display:block;font-size:11.5px;line-height:1.2}h1 small span{display:none}}
 /* logo: nine frames side by side, still until hovered (or tapped, on touch screens) */
@@ -120,10 +120,10 @@ h1{position:relative;padding-left:56px}.logo{position:absolute;left:0;top:50%;wi
 @media(min-width:1021px){#tools{flex-wrap:nowrap;align-items:flex-end}#tools::before{display:none}}
 @media(min-width:1021px) and (max-width:1399px){#key{--rows:3}}
 @media(min-width:1021px) and (max-width:1279px){#key{--rows:4}#mini{width:190px;height:130px}#zoom{bottom:158px}}
-@media(min-width:1021px) and (max-width:1079px){#lens button{padding:0 8px;font-size:14px}#film{padding:0 7px 0 10px;font-size:18px}}
+@media(min-width:1021px) and (max-width:1079px){#film{padding:0 7px 0 10px;font-size:18px}}
 @media(min-width:641px) and (max-width:1020px){#key{order:-2}#tools::before{margin-top:-8px}}
 @media(min-width:641px) and (max-width:919px){#key{--rows:3}}
-@media(min-width:641px) and (max-width:767px){#key{--rows:4}#mini{width:120px;height:82px}#zoom{bottom:110px}#lens button{padding:0 8px;font-size:14px}#film{padding:0 7px 0 10px;font-size:18px}}
+@media(min-width:641px) and (max-width:767px){#key{--rows:4}#mini{width:120px;height:82px}#zoom{bottom:110px}#film{padding:0 7px 0 10px;font-size:18px}}
 /* Ask a Thor: small above the zoom buttons, smaller still (no name) once you zoom in, and bigger with a speech bubble when called. He only moves when you point at him or call him */
 #zoom .help{position:absolute;left:50%;bottom:calc(100% + 4px);width:60px;height:auto;margin:0 0 0 -30px;padding:10px 0 5px;border:0;background:none;line-height:0}.help svg{width:46px;height:46px;overflow:visible;filter:drop-shadow(0 2px 0 rgba(27,20,32,.4));transition:width .2s cubic-bezier(.3,1.4,.5,1),height .2s cubic-bezier(.3,1.4,.5,1)}
 .help span{position:relative;display:block;margin-top:-2px;font:900 13px/1 "Londrina Solid",Impact,sans-serif;color:#fff;-webkit-text-stroke:3.5px var(--ink);paint-order:stroke fill;white-space:nowrap}#zoom.here .help{visibility:hidden}
@@ -141,3 +141,12 @@ body:not(.far) .help:not([aria-expanded=true],:hover,:focus-visible) svg{width:3
 @media(max-width:640px){#zoom .help[aria-expanded=true]{margin-left:-28px}}@media(max-width:340px){#zoom .help[aria-expanded=true]{width:70px}.help[aria-expanded=true] svg{width:70px;height:70px}#tip{left:77px;grid-template-columns:repeat(3,60px);padding-inline:2px}#tip b{font-size:11.5px}}
 @media(prefers-reduced-motion:reduce){.hm,.help svg{transition:none}}
 @keyframes rise{from{transform:translateY(105px)}}@keyframes call{from{opacity:0;transform:scale(.6)}}@keyframes zap{0%,24%,100%{opacity:0}4%,8%{opacity:.6}11%{opacity:.25}15%{opacity:.5}}@keyframes blink{50%{transform:scaleY(.1)}}
+/* map views: one pill that opens a small menu, same shape as the MCU notes pill beside it */
+#lens{position:relative}#tools:has(#views:not([hidden])){z-index:4}
+#view{position:relative;display:flex;align-items:center;gap:8px;height:41px;margin-bottom:3px;padding:0 13px 0 11px;border:3px solid var(--ink);border-radius:21px;box-shadow:0 3px 0 var(--ink);background:#fff;font-weight:600;white-space:nowrap}#view::after{content:'';position:absolute;inset:-5px -4px}#view:active{transform:translateY(3px);box-shadow:0 0 0 var(--ink)}
+#view svg{width:11px;height:8px;fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}#view[aria-expanded=true] svg{transform:rotate(180deg)}
+#lens .sw{display:grid;grid-template-columns:8px 8px;flex:none;border:2px solid var(--ink);border-radius:4px;overflow:hidden}#lens .sw i{height:8px}
+#views{position:absolute;right:0;bottom:calc(100% + 9px);min-width:100%;padding:4px;background:#fff;border:3px solid var(--ink);border-radius:12px;box-shadow:4px 4px 0 rgba(27,20,32,.4)}
+#views button{display:flex;align-items:center;gap:10px;width:100%;height:44px;padding:0 14px 0 9px;border:0;border-radius:7px;background:none;color:inherit;font-weight:600;white-space:nowrap;text-align:left}#views .on{background:var(--sun)}
+@media(hover:hover){#view:hover,#views button:not(.on):hover{background:#ffeeb0}}#lens button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}#views button:focus-visible{outline-offset:-3px}
+@media(max-width:359px){#view .sw{display:none}#view{padding:0 9px;gap:6px;font-size:14px}#film{padding:0 6px 0 9px;gap:5px;font-size:18px}}

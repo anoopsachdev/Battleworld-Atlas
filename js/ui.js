@@ -201,10 +201,13 @@ const glide=f=>zoomTo(vw/2,vh/2,f,120);$('in').onclick=()=>glide(1.5);$('out').o
 const jump=e=>{if(e.type==='pointermove'&&!e.buttons)return;const r=mini.getBoundingClientRect();cam.x=(e.clientX-r.left)/r.width*W;cam.y=(e.clientY-r.top)/r.height*H;clamp();fly=aim=null;dirty=true};mini.onpointerdown=mini.onpointermove=jump;
 
 // ---- lenses
-const LENS={art:'Artwork',family:'Whose stories',rule:'Who rules',danger:'Danger'};
-function setLens(l){lens=l;dirty=true;$('lens').innerHTML=Object.entries(LENS).map(([k,v])=>`<button data-l="${k}" class="${k===l?'on':''}" aria-pressed="${k===l}">${v}</button>`).join('');
+const LENS={art:'Map',family:'Whose stories',rule:'Who rules',danger:'Danger'};
+const SWATCH={art:['#1a8c9a','#6cbf3f','#edc25a','#1a8c9a'],family:Object.values(FAM).map(v=>v[1]),rule:Object.values(RULE).map(v=>v[1]),danger:Object.values(DANGER).map(v=>v[1])},sw=k=>`<span class="sw" aria-hidden="true">${[0,1,2,3].map(i=>`<i style="background:${SWATCH[k][i%SWATCH[k].length]}"></i>`).join('')}</span>`;
+function openViews(o){$('views').hidden=!o;$('view').setAttribute('aria-expanded',o)}
+function setLens(l){lens=l;dirty=true;$('lens').innerHTML=`<button id="view" aria-expanded="false" aria-controls="views" aria-label="Map view: ${LENS[l]}">${sw(l)}<b>${LENS[l]}</b><svg viewBox="0 0 11 8" aria-hidden="true"><path d="M1.500 6l4-4 4 4"/></svg></button><div id="views" role="group" aria-label="Map views" hidden>${Object.entries(LENS).map(([k,v])=>`<button data-l="${k}" class="${k===l?'on':''}" aria-pressed="${k===l}">${sw(k)}${v}</button>`).join('')}</div>`;
   const m={family:FAM,rule:RULE,danger:DANGER}[l];$('key').innerHTML=m?Object.values(m).map(v=>`<span><i style="background:${v[1]}"></i>${v[0]}</span>`).join('')+(l==='danger'?'<small>My own rating</small>':''):'';document.body.style.setProperty('--tools',$('tools').offsetHeight+'px');point()}
-$('lens').onclick=e=>{const b=e.target.closest('[data-l]');if(b)setLens(b.dataset.l)};
+$('lens').onclick=e=>{const b=e.target.closest('[data-l]');if(b){setLens(b.dataset.l);$('view').focus({preventScroll:true})}else if(e.target.closest('#view'))openViews($('views').hidden)};
+$('lens').onkeydown=e=>{if(e.key==='Escape'&&!$('views').hidden){e.stopPropagation();openViews(false);$('view').focus()}};addEventListener('pointerdown',e=>{if(!$('views').hidden&&!e.target.closest('#lens'))openViews(false)},true);
 
 // ---- panel
 const chip=p=>`<button class="chip" data-go="person:${p}">${PP[p].name}</button>`,dchip=d=>`<button class="chip" data-go="domain:${d}">${BY[d].name}</button>`;
