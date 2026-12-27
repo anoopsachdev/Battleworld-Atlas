@@ -225,6 +225,10 @@ const after=id=>{const a=AFTER[id],f=PP[id]&&face(id),here=places(id);if(!a&&!f&
 const symbolNote=id=>LOOK[id]?'':`<dt>The banner</dt><dd>${BANNER[id][4]}</dd>`;
 const more=a=>`<details class="src"><summary>Sources</summary>${a.map(k=>`<a href="${SOURCES[k][1]}">${SOURCES[k][0]}</a>`).join('')}</details>`;
 const XSRC={starlord:['U','H'],wanda:['Q','W'],shiklah:['J'],nomad:['K'],captain:['P'],redking:['P'],maestro:['X','U'],ross:['X'],magneto:['Q','AR'],galactus:['AQ','U'],clint:['AR','AS','Q','BD'],howlett:['A','F'],khonshu:['A','F'],logan:['O','A']};
+// The same for places, and the main story's places list everyone with a short line: first who lives there, then who passes through
+const DSRC={doomstadt:['A','E','U','W','BE'],agamotto:['A','E','U','W','BF'],utopolis:['A','E','U','BG','BK'],shield:['A','E','U','W','BH'],doomgard:['A','E','U','BI','BJ','BK'],egyptia:['A','E','F','U','W'],deadlands:['A','E','U','W','BJ'],wastelands:['A','E','O'],greenland:['A','E','P'],'monarchy-of-m':['A','E','Q'],warzone:['A','E','AT']};
+const tieRow=([q,n])=>`<button data-go="person:${q}"><canvas data-b="${q}"></canvas><span><b>${PP[q].name}</b>${n}</span></button>`;
+const meet=id=>[['Who you’ll meet',true],['Who passes through',false]].map(([t,home])=>{const l=Object.entries(MEET[id]).filter(([q])=>(PP[q].at===id)===home);return l.length?`<h3>${t}</h3><div class="list ties">${l.map(tieRow).join('')}</div>`:''}).join('');
 const flagBtn=q=>`<button data-go="person:${q.id}"><canvas data-b="${q.id}"></canvas><span>${q.name}</span></button>`;
 const castBtn=id=>{const f=face(id);return`<button data-go="person:${id}"><canvas data-b="${id}"></canvas><span>${f.name}<small><i style="background:${STATUS[f.status][1]}"></i>${f.actor||''}</small></span></button>`};
 const flags=(l,b)=>`<div class="flags">${l.map(b).join('')}</div>`;
@@ -246,16 +250,16 @@ const VIEW={
   <h3>Find someone you know</h3><p>Faces from the films, and who to look up here.</p><div class="flags">${KNOWN.map(([n,id,as,say])=>`<button data-go="person:${id}"><canvas data-b="${as||id}"></canvas><span>${n}${say?`<small>${say}</small>`:''}</span></button>`).join('')}</div>
   <h3>Just seen Doomsday?</h3><p>See how the film builds its own Battleworld, where it leaves everyone, and who is coming back.</p><div class="row"><button class="chip" data-go="films">The films</button></div>`,()=>{scene(at0(),'patch');emb()})},
  domain(id,p){const d=BY[id];sel=d;mark('places');setHash(id);const who=PEOPLE.filter(q=>q.at===id),ch=STORY.filter(s=>s.at===id),pl=PLACES.filter(q=>q.d===d);
-  show(`<canvas></canvas><h2>${d.name}</h2><p class="lead">${d.text}</p>${places(id).length?after(id):''}${d.sp?`<h3>What happens here</h3><p>${d.sp}</p>`:''}${places(id).length?'':after(id)}
-  ${who.length?'<h3>Who you’ll meet</h3><div class="flags">'+who.map(flagBtn).join('')+'</div>':''}
+  show(`<canvas></canvas><h2>${d.name}</h2><p class="lead">${d.text}</p>${places(id).length?after(id):''}${d.sp?`<h3>What happens here</h3>${d.sp.split('\n').map(t=>`<p>${t}</p>`).join('')}`:''}${places(id).length?'':after(id)}
+  ${MEET[id]?meet(id):who.length?'<h3>Who you’ll meet</h3><div class="flags">'+who.map(flagBtn).join('')+'</div>':''}
   ${pl.length?'<h3>Places to find</h3>'+pl.map(q=>`<p><b>${q.name}.</b> ${q.note}</p>`).join(''):''}
   ${ch.length?'<h3>In the main story</h3><div class="row">'+ch.map(s=>`<button class="chip" data-go="chapter:${STORY.indexOf(s)}">${s.t}</button>`).join('')+'</div>':''}
   ${NERD[id]?`<p class="nerd"><b>Good to know.</b> ${NERD[id]}</p>`:''}
-  <dl><dt>Ruler</dt><dd>${d.ruler}</dd><dt>Based on</dt><dd>${d.from}</dd><dt>Read it in</dt><dd>${d.read}</dd></dl>${more(id==='egyptia'?['A','E','F']:id==='wastelands'?['A','E','O']:id==='greenland'?['A','E','P']:id==='monarchy-of-m'?['A','E','Q']:id==='warzone'?['A','E','AT']:['A','E'])}`,()=>{domainScene(at0(),d);emb()});
+  <dl><dt>Ruler</dt><dd>${d.ruler}</dd><dt>Based on</dt><dd>${d.from}</dd><dt>Read it in</dt><dd>${d.read}</dd></dl>${more(DSRC[id]||['A','E'])}`,()=>{domainScene(at0(),d);emb()});
   if(p)flyTo(p.x,p.y,Math.max(cam.s,1.3));else{const b=d.bb;flyTo((b[0]+b[2])/2,(b[1]+b[3])/2,Math.max(.3,Math.min(1.1,(vw<=640?vw:vw-420)/(b[2]-b[0])*.8,vh*(vw<=640?.35:.7)/(b[3]-b[1]))))}},
  person(id){if(!PP[id])return VIEW.cast(id);const p=PP[id],d=BY[p.at],[now,end,ties,read]=ROLE[id];sel=d;mark('people');setHash('who-'+id);const ch=STORY.filter(s=>s.who.includes(id)),t=Object.entries(ties);
   show(`<canvas class="tall"></canvas><h2>${p.name}</h2><p class="lead">${p.who}</p><div class="row">${dchip(p.at)}</div><h3>On Battleworld</h3><p>${now}</p>${end?`<h3>How it ends</h3><p>${end}</p>`:''}${after(id)}
-  ${t.length?`<h3>Who they cross paths with</h3><div class="list ties">${t.map(([q,n])=>`<button data-go="person:${q}"><canvas data-b="${q}"></canvas><span><b>${PP[q].name}</b>${n}</span></button>`).join('')}</div>`:''}
+  ${t.length?`<h3>Who they cross paths with</h3><div class="list ties">${t.map(tieRow).join('')}</div>`:''}
   ${ch.length?'<h3>See them in the story</h3><div class="row">'+ch.map(s=>`<button class="chip" data-go="chapter:${STORY.indexOf(s)}">${s.t}</button>`).join('')+'</div>':''}
   <dl><dt>Read it in</dt><dd>${read}</dd>${symbolNote(id)}</dl>${more(XSRC[id]||['W','A','U'])}${drawn(id)}`,()=>{personScene(at0(),p);emb()});
   flyTo(p.mx,p.my-40,1)},
