@@ -150,3 +150,10 @@ body:not(.far) .help:not([aria-expanded=true],:hover,:focus-visible) svg{width:3
 #views button{display:flex;align-items:center;gap:10px;width:100%;height:44px;padding:0 14px 0 9px;border:0;border-radius:7px;background:none;color:inherit;font-weight:600;white-space:nowrap;text-align:left}#views .on{background:var(--sun)}
 @media(hover:hover){#view:hover,#views button:not(.on):hover{background:#ffeeb0}}#lens button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}#views button:focus-visible{outline-offset:-3px}
 @media(max-width:359px){#view .ic{display:none}#view{padding:0 9px;gap:6px;font-size:14px}#film{padding:0 6px 0 9px;gap:5px;font-size:18px}}
+/* the thin scroll line on every card. It replaces the browser's own bar */
+#body{scrollbar-width:none}#body::-webkit-scrollbar{display:none}
+#bar{position:absolute;z-index:2;right:0;top:66px;bottom:18px;width:15px;opacity:0;pointer-events:none;touch-action:none}#bar.on,.more #bar{opacity:1}#bar.none{display:none}.chapter #bar{bottom:calc(80px + env(safe-area-inset-bottom))}
+#bar i{position:absolute;right:6px;width:3px;border-radius:3px;background:var(--ink);box-shadow:0 0 0 1.5px rgba(255,255,255,.8)}
+@media(hover:hover) and (pointer:fine){#bar{pointer-events:auto}#bar:hover,#bar:active{opacity:1}#bar:hover i,#bar:active i{width:5px;right:5px}}
+@media(max-width:640px){#panel.chapter.grown{height:max(58%,min(58% + 118px,100% - 175px))}}
+@media(prefers-reduced-motion:no-preference){#bar{transition:opacity .3s}@media(max-width:640px){#panel.chapter{transition:height .6s cubic-bezier(.2,.8,.3,1)}.more #bar i{animation:dip 1.8s 1.4s ease-in-out 2}}}@keyframes dip{0%,50%,100%{transform:none}25%{transform:translateY(14px)}75%{transform:translateY(8px)}}

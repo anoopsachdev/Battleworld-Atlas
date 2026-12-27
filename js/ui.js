@@ -23,7 +23,7 @@ function clamp(){cam.s=Math.max(fit()*.8,Math.min(4.5,cam.s));cam.x=Math.max(0,M
 const names=new Map();
 function size(){const first=vw===1;vw=innerWidth;vh=innerHeight;dpr=Math.min(2,devicePixelRatio||1,Math.max(1,Math.sqrt(4.6e6/(vw*vh))));names.clear();cv.width=vw*dpr;cv.height=vh*dpr;if(first)Object.assign(cam,home());clamp();dirty=true;document.body.style.setProperty('--tools',$('tools').offsetHeight+'px')}
 // Panel covers part of the map, so aim for the middle of what is still visible.
-function flyTo(x,y,s){const open=!$('panel').hidden,small=vw<=640;const t={x:x+(open&&!small?$('panel').offsetWidth/2/s:0),y:y+(open&&small?vh*.24/s:-20/s),s};
+function flyTo(x,y,s){const open=!$('panel').hidden,small=vw<=640;const t={x:x+(open&&!small?$('panel').offsetWidth/2/s:0),y:y+(open&&small?vh*($('panel').classList.contains('chapter')?.345:.24)/s:-20/s),s};
   if(still.matches){cam=t;clamp();dirty=true;return}fly={a:{...cam},b:t,t:performance.now()}}
 const S2=(x,y)=>[(x-cam.x)*cam.s+vw/2,(y-cam.y)*cam.s+vh/2],W2=(x,y)=>[(x-vw/2)/cam.s+cam.x,(y-vh/2)/cam.s+cam.y];
 
@@ -249,7 +249,19 @@ function turn(v,i){const p=$('panel').classList,on=!!v,film=v==='reel',n=(film?R
 // Fade the text behind Back and close, but only once the picture has scrolled away
 const past=()=>{const c=$('body').firstElementChild;$('panel').classList.toggle('past',!!c&&$('body').scrollTop>c.offsetHeight-62)};
 $('body').addEventListener('scroll',past,{passive:true});
-function show(html,after,...at){$('panel').hidden=false;$('back').hidden=!hist.length;$('body').innerHTML=html;$('body').scrollTop=0;turn(...at);after&&after()}
+// Our own thin scroll bar, on every card that scrolls. It fades when nothing moves. On phones a story card also grows once, to show there is more to read,
+// and its line dips until the reader has scrolled that story once
+let scrolled={},telling='',barIdle=0,growT=0;try{scrolled=JSON.parse(localStorage.getItem('atlas-scrolled'))||{}}catch{}
+function barLine(){const b=$('body'),r=$('bar'),i=r.firstChild,max=b.scrollHeight-b.clientHeight,h=r.clientHeight,l=Math.max(26,Math.min(h*.4,h*b.clientHeight/b.scrollHeight));r.classList.toggle('none',max<=40);i.style.height=l+'px';i.style.top=(h-l)*Math.max(0,Math.min(1,b.scrollTop/max||0))+'px'}
+function barWake(ms){barLine();$('bar').classList.add('on');clearTimeout(barIdle);barIdle=setTimeout(()=>$('bar').classList.remove('on'),ms)}
+function cardOpen(v){const p=$('panel').classList;telling=v||'';p.toggle('more',!!v&&!scrolled[v]);clearTimeout(growT);if(!v)p.remove('grown');else if(!p.contains('grown'))still.matches?p.add('grown'):growT=setTimeout(()=>p.add('grown'),700);barWake(2200)}
+$('body').addEventListener('scroll',()=>{barWake(900);if(telling&&!scrolled[telling]&&$('body').scrollTop>24){scrolled[telling]=1;$('panel').classList.remove('more');try{localStorage.setItem('atlas-scrolled',JSON.stringify(scrolled))}catch{}}},{passive:true});
+$('body').addEventListener('toggle',barLine,true);new ResizeObserver(barLine).observe($('body'));
+// With a mouse the line can be dragged, like the one it replaces
+$('bar').addEventListener('wheel',e=>{$('body').scrollTop+=e.deltaY*(e.deltaMode?16:1)},{passive:true});
+$('bar').onpointerdown=e=>{const b=$('body'),r=$('bar'),i=r.firstChild,box=i.getBoundingClientRect(),grab=e.clientY>=box.top&&e.clientY<=box.bottom?e.clientY-box.top:box.height/2;e.preventDefault();r.setPointerCapture(e.pointerId);
+  const to=e=>{b.scrollTop=(e.clientY-grab-r.getBoundingClientRect().top)/(r.clientHeight-box.height)*(b.scrollHeight-b.clientHeight)};to(e);r.onpointermove=to;r.onpointerup=r.onpointercancel=()=>{r.onpointermove=null}};
+function show(html,after,...at){$('panel').hidden=false;$('back').hidden=!hist.length;$('body').innerHTML=html;$('body').scrollTop=0;turn(...at);after&&after();cardOpen(at[0])}
 function shut(){hist=[];$('panel').hidden=true;sel=null;dirty=true;mark('');setHash('')}
 const mark=v=>document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
 const setHash=h=>{try{history.replaceState(null,'',h?'#'+h:location.pathname)}catch{}};
@@ -294,7 +306,7 @@ const VIEW={
   <h3>Not placed yet</h3><p>Doomsday doesn’t say what happened to these heroes. Here is what they do on Battleworld in the comics.</p><div class="list">${UNPLACED.map(([n,t,k])=>{const[v,a]=k.split(':');return`<button data-go="${k}"><canvas data-${v==='person'?'b':'e'}="${a}"></canvas><span><b>${n}</b>${t}</span></button>`}).join('')}</div><p>No word on Daredevil, Valkyrie, the Eternals or Blade either.</p>${more(['AA','AB','C','I','AH','AO','AK','J'])}`,emb)},
  films(){mark('films');sel=null;setHash('films');const back=Object.keys({...FACE,...CP}).filter(id=>['official','actor','reported','hint'].includes(face(id).status));
   show(`<h2>The films</h2><p class="lead">Avengers: Doomsday builds a Battleworld of its own. Avengers: Secret Wars opens on December 17, 2027.</p>${filmOn?`<div class="step"><button data-go="reel:0">How Doomsday got here</button><button data-go="who">Who’s where now</button></div>
-  <h3>Doomsday in nine scenes</h3>${reel()}<h3>What the comics hint at next</h3><p>These are my guesses from the comics, not leaks.</p><div class="list ties">${NEXT.map(n=>`<button data-go="person:${n[2]}"><canvas data-b="${n[2]}"></canvas><span><b>${n[0]}</b>${n[1]}</span></button>`).join('')}</div>
+  <h3>Doomsday in nine scenes</h3>${reel()}<h3>What the comics hint at next</h3><p>Clues from the comics, not leaks.</p><div class="list ties">${NEXT.map(n=>`<button data-go="person:${n[2]}"><canvas data-b="${n[2]}"></canvas><span><b>${n[0]}</b>${n[1]}</span></button>`).join('')}</div>
   <h3>Battleworld places from the film</h3>${FILM_PLACES.filter(f=>f.at).map(f=>`<button class="shot" data-go="film:${f.id}"><canvas data-scene="${f.art}"></canvas><b>${f.name}</b><span>${f.what}</span></button>`).join('')}`:`<p>Turn on MCU notes to see how Doomsday reaches Battleworld, where it leaves more than fifty characters, and what the comics hint at next. The map gains new places too.</p>${gate('I’ve seen Doomsday. Show MCU notes')}`}
   <h3>Who is coming to Secret Wars</h3><p>Marvel’s own page lists only Robert Downey Jr. so far. The rest come from the actors or the press. One reporter also expects Ryan Gosling’s Ghost Rider.</p><div class="roster">${back.map(id=>{const f=face(id);return`<p><i style="background:${STATUS[f.status][1]}"></i><b>${f.actor||f.name}</b>${f.actor?' · '+f.name:''}<span>${STATUS[f.status][0]}</span></p>`}).join('')}</div>
   <h3>What Marvel has said</h3><p>The Russo brothers are directing again, and the main shoot starts on January 6, 2027. They have said both films borrow from the 1984 and the 2015 Secret Wars comics. Kevin Feige points to Jonathan Hickman’s run, and says the film will launch a new era in 2028.</p>
