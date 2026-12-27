@@ -144,9 +144,9 @@ body:not(.far) .help:not([aria-expanded=true],:hover,:focus-visible) svg{width:3
 /* map views: one pill that opens a small menu, same shape as the MCU notes pill beside it */
 #lens{position:relative}#tools:has(#views:not([hidden])){z-index:4}
 #view{position:relative;display:flex;align-items:center;gap:8px;height:41px;margin-bottom:3px;padding:0 13px 0 11px;border:3px solid var(--ink);border-radius:21px;box-shadow:0 3px 0 var(--ink);background:#fff;font-weight:600;white-space:nowrap}#view::after{content:'';position:absolute;inset:-5px -4px}#view:active{transform:translateY(3px);box-shadow:0 0 0 var(--ink)}
-#view svg{width:11px;height:8px;fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}#view[aria-expanded=true] svg{transform:rotate(180deg)}
-#lens .sw{display:grid;grid-template-columns:8px 8px;flex:none;border:2px solid var(--ink);border-radius:4px;overflow:hidden}#lens .sw i{height:8px}
+#view .up{width:11px;height:8px;fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}#view[aria-expanded=true] .up{transform:rotate(180deg)}
+#lens .ic{flex:none;width:21px;height:21px;fill:var(--sun);stroke:var(--ink);stroke-width:2.1;stroke-linejoin:round;stroke-linecap:round}#views .on .ic{fill:#fff}
 #views{position:absolute;right:0;bottom:calc(100% + 9px);min-width:100%;padding:4px;background:#fff;border:3px solid var(--ink);border-radius:12px;box-shadow:4px 4px 0 rgba(27,20,32,.4)}
 #views button{display:flex;align-items:center;gap:10px;width:100%;height:44px;padding:0 14px 0 9px;border:0;border-radius:7px;background:none;color:inherit;font-weight:600;white-space:nowrap;text-align:left}#views .on{background:var(--sun)}
 @media(hover:hover){#view:hover,#views button:not(.on):hover{background:#ffeeb0}}#lens button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}#views button:focus-visible{outline-offset:-3px}
-@media(max-width:359px){#view .sw{display:none}#view{padding:0 9px;gap:6px;font-size:14px}#film{padding:0 6px 0 9px;gap:5px;font-size:18px}}
+@media(max-width:359px){#view .ic{display:none}#view{padding:0 9px;gap:6px;font-size:14px}#film{padding:0 6px 0 9px;gap:5px;font-size:18px}}
