@@ -220,7 +220,7 @@ const placeBtn=(go,art,label,name,kind='')=>`<button class="place ${kind}" data-
 // The film's side of a comics card. A land the film uses also gets a button to each of its film places
 const places=id=>filmOn&&BY[id]&&LIT.get(BY[id])||[];
 const after=id=>{const a=AFTER[id],f=PP[id]&&face(id),here=places(id);if(!a&&!f&&!here.length)return'';if(!filmOn)return gate();
-  return`<div class="film"><h3>In the films</h3>${f?`<p class="by"><b>${f.actor||f.name}</b>${f.actor?' as '+f.name:''} ${tag(f)}</p>`:''}${a?`<p>${a[0]}</p>`:''}${f?`<div class="row">${f.spot?`<button class="chip" data-go="film:${f.spot.id}">Now: ${f.spot.name}</button>`:''}</div>${scenesOf(id).length?'<p class="sm">Scenes in Doomsday</p>'+reelChips(scenesOf(id)):''}${kinRow(id,'<p class="sm">Who they know in the films</p>')}`:''}${here.map(q=>placeBtn(`film:${q.id}`,`data-scene="${q.art}"`,'<i class="star"></i>MCU place',q.name)).join('')}</div>`};
+  return`<div class="film"><h3>In the films</h3>${f?`<p class="by"><b>${f.actor||f.name}</b>${f.actor?' as '+f.name:''} ${tag(f)}</p>`:''}${a?`<p>${a[0]}</p>`:''}${f?`<div class="row">${f.spot?`<button class="chip" data-go="film:${f.spot.id}">Now: ${f.spot.name}</button>`:''}</div>${scenesOf(id).length?'<p class="sm">Scenes in Doomsday</p>'+reelChips(scenesOf(id)):''}${kinRow(id,'<p class="sm">Who they know in the films</p>')}`:''}${a&&a[2]?flags([a[2]],castBtn):''}${here.map(q=>placeBtn(`film:${q.id}`,`data-scene="${q.art}"`,'<i class="star"></i>MCU place',q.name)).join('')}</div>`};
 // Only banners that still carry a symbol need explaining. A portrait speaks for itself
 const symbolNote=id=>LOOK[id]?'':`<dt>The banner</dt><dd>${BANNER[id][4]}</dd>`;
 const more=a=>`<details class="src"><summary>Sources</summary>${a.map(k=>`<a href="${SOURCES[k][1]}">${SOURCES[k][0]}</a>`).join('')}</details>`;
@@ -317,7 +317,7 @@ $('body').onclick=e=>{const b=e.target.closest('[data-go]');if(b){const[v,a]=b.d
 $('close').onclick=shut;document.querySelector('nav').onclick=e=>{const v=e.target.dataset.v;if(v)go(v)};
 // ---- search
 const fold=s=>s.toLowerCase().replace(/[^a-z0-9 ]/g,'');
-const IDX=[...KNOWN.map(([n,id,as,say])=>[n,(say||'Character')+' in '+BY[PP[id].at].name,'person:'+id,as]),...DOMAINS.map(d=>[d.name,d.from,'domain:'+d.id]),...PLACES.map(p=>[p.name,'In '+p.d.name,'place:'+p.id]),...PEOPLE.filter(p=>!KNOWN.some(k=>k[0]===p.name)).map(p=>[p.name,'Character in '+BY[p.at].name,'person:'+p.id])];
+const IDX=[...KNOWN.map(([n,id,as,say,film])=>[n,(say||'Character')+' in '+BY[PP[id].at].name,'person:'+id,as,film]),...DOMAINS.map(d=>[d.name,d.from,'domain:'+d.id]),...PLACES.map(p=>[p.name,'In '+p.d.name,'place:'+p.id]),...PEOPLE.filter(p=>!KNOWN.some(k=>k[0]===p.name)).map(p=>[p.name,'Character in '+BY[p.at].name,'person:'+p.id])];
 const FIDX=[...FILM_PLACES.map(f=>[f.name,'Film place','film:'+f.id]),...REELS.map((f,i)=>[f.t,'Scene in Doomsday','reel:'+i]),...CAST.map(f=>[f.name,f.actor||'In the films','person:'+f.id]),...Object.keys(FACE).filter(k=>FACE[k][1]).map(k=>[FACE[k][1],'Plays '+FACE[k][0],'person:'+k]),...UNPLACED.filter(u=>!IDX.some(i=>i[0].startsWith(u[0]))).map(u=>[u[0],'Not placed yet. See the comics',u[2]])];
 // Popular: from Umami, the character cards opened by the most different visitors, with card opens as the tie-breaker. Refresh it from the dashboard now and then.
 const POPULAR=[['Sue Storm','sue'],['Spider-Man','peter'],['Steve Rogers','captain'],['Franklin Richards','franklin']];
@@ -333,7 +333,7 @@ function popular(){const r=recent.map((s,k)=>[[...IDX,...(filmOn?FIDX:[])].find(
 // A whole word in a person's name comes first, so "doom" finds Doctor Doom before Doomgard. Then any match in the name, then in another name (ALIAS), then in the grey line. Spaces don't matter in names, so "ironman" works too.
 // Each card shows once, under its fullest matching name: "Thor (Jane Foster)" rather than "Thor"
 function find(q){const t=q.replace(/ /g,''),has=s=>fold(s).includes(q)||t.length>3&&fold(s).replace(/ /g,'').includes(t),one=i=>i[2].startsWith('person:'),rate=i=>one(i)&&(' '+fold(i[0])+' ').includes(' '+q+' ')?4:has(i[0])?3:one(i)&&has(ALIAS[i[2].slice(7)]||'')?2:fold(i[0]+' '+i[1]).includes(q)?1:0;
-  const all=[...IDX,...(filmOn?FIDX:[])].map(i=>[i,rate(i)]).filter(e=>e[1]).sort((a,b)=>b[1]-a[1]||fold(a[0][0]).indexOf(q)-fold(b[0][0]).indexOf(q)).map(e=>e[0]),same=i=>all.filter(o=>o[2]===i[2]);
+  const all=[...IDX.filter(i=>!filmOn||!i[4]),...(filmOn?FIDX:[])].map(i=>[i,rate(i)]).filter(e=>e[1]).sort((a,b)=>b[1]-a[1]||fold(a[0][0]).indexOf(q)-fold(b[0][0]).indexOf(q)).map(e=>e[0]),same=i=>all.filter(o=>o[2]===i[2]);
   return all.filter(i=>same(i)[0]===i).map(i=>same(i).find(o=>o!==i&&!o[3]&&!i[3]&&o[0].includes(i[0]))||i).slice(0,9)}
 $('q').onfocus=$('q').onclick=()=>{if(!$('q').value.trim())popular()};
 $('q').oninput=()=>{const q=fold($('q').value.trim());if(!q)return popular();const r=find(q);if(['dev','github','code'].includes(q)||q.length>2&&('contribute'.startsWith(q)||'feedback'.startsWith(q)))r.unshift(['Feedback','Say what’s wrong or missing','contribute']);fill(r.map(i=>row(i)).join('')||'<li><button disabled>No matches</button></li>')};
